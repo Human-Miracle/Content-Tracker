@@ -1,13 +1,19 @@
 /**
  * Find the Postgres connection string. Vercel's Neon integration sets DATABASE_URL by default,
  * but a custom prefix renames it (e.g. STORAGE_DATABASE_URL), so accept those too.
- * Prefers pooled URLs over *_UNPOOLED / *_NON_POOLING.
+ * Runtime queries prefer the pooled URL; schema changes (`unpooled: true`) prefer the direct one.
  */
-export function getDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  const direct = env.DATABASE_URL ?? env.POSTGRES_URL;
-  if (direct) return direct;
-  const key = Object.keys(env).find(
-    (k) => /(DATABASE|POSTGRES)_URL$/.test(k) && !/UNPOOLED|NON_POOLING/.test(k) && env[k],
-  );
+export function getDatabaseUrl(
+  env: NodeJS.ProcessEnv = process.env,
+  opts: { unpooled?: boolean } = {},
+): string | undefined {
+  const keys = Object.keys(env).filter((k) => env[k]);
+  if (opts.unpooled) {
+    const direct = keys.find((k) => /(DATABASE|POSTGRES)_URL(_NON_POOLING|_UNPOOLED)$/.test(k));
+    if (direct) return env[direct];
+  }
+  const pooled = env.DATABASE_URL ?? env.POSTGRES_URL;
+  if (pooled) return pooled;
+  const key = keys.find((k) => /(DATABASE|POSTGRES)_URL$/.test(k));
   return key ? env[key] : undefined;
 }

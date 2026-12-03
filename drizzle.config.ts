@@ -4,5 +4,5 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  dbCredentials: { url: getDatabaseUrl()! },
+  dbCredentials: { url: getDatabaseUrl(process.env, { unpooled: true })! },
 });
