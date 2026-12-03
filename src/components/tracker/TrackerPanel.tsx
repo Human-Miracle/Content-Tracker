@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import type { Note } from "@/lib/api-types";
-import type { StepState } from "@/lib/api-types";
+import type { Note, StepState } from "@/lib/api-types";
+import { DottedRule, StatusGlyph, StatusRow, type StatusState } from "@/components/ui/Status";
 import { fmtDate, stepLabel, useStepToggle } from "./useStepToggle";
 
 const KEY = "tracker-panel-open";
@@ -10,9 +10,12 @@ const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listen
 const readOpen = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
 
 /**
- * Collapsible tracker for the note editor.
- * Production reads as a pipeline (Written → Shot → Edited) rather than three loose boxes;
- * publishing is a wrap of platform pills. Header height is fixed so typing never shifts layout.
+ * The note editor's tracker: a task list, not a dashboard. Dotted hairlines between rows,
+ * a circular status mark on the left, one tap to toggle — done rows go muted and struck
+ * through. Production first, then Publish.
+ *
+ * Collapsed by default with a one-line summary; the header height is fixed and the editor
+ * reserves it, so nothing moves while typing.
  */
 export function TrackerPanel({ note, onPickPlatforms }: { note: Note; onPickPlatforms?: () => void }) {
   const open = useSyncExternalStore(subscribe, readOpen, () => false);
@@ -26,7 +29,9 @@ export function TrackerPanel({ note, onPickPlatforms }: { note: Note; onPickPlat
   const pub = note.steps.filter((s) => stepLabel(s.key).group === "publish");
   const doneCount = note.steps.filter(isDone).length;
   const postedDone = pub.filter(isDone).length;
-  const allDone = note.steps.length > 0 && doneCount === note.steps.length;
+  const total = note.steps.length;
+  const allDone = total > 0 && doneCount === total;
+  const state: StatusState = allDone ? "done" : doneCount > 0 ? "progress" : "empty";
 
   const summary = (() => {
     if (allDone) return "All done";
@@ -38,23 +43,42 @@ export function TrackerPanel({ note, onPickPlatforms }: { note: Note; onPickPlat
     return parts.join(" · ") || "In progress";
   })();
 
+  const row = (s: StepState) => {
+    const { label, group } = stepLabel(s.key);
+    const done = isDone(s);
+    return (
+      <StatusRow
+        key={s.key}
+        state={done ? "done" : "empty"}
+        onClick={() => void toggle(s)}
+        label={`${group === "production" ? label : `Posted on ${label}`}: ${done ? "done" : "not done"}`}
+        trailing={
+          // Fixed width either way, so ticking never shifts the label.
+          <span className="w-12 shrink-0 text-right text-[11px] tabular-nums text-text-3">
+            {done ? fmtDate(s.doneAt) : ""}
+          </span>
+        }
+      >
+        {label}
+      </StatusRow>
+    );
+  };
+
   return (
-    <section
-      aria-label="Tracker"
-      className={`overflow-hidden rounded-2xl border bg-surface transition-colors duration-150 ${
-        allDone ? "border-done/30" : "border-border"
-      }`}
-    >
+    <section aria-label="Tracker" className="overflow-hidden rounded-2xl border border-border bg-surface">
       <button
         type="button"
         onClick={flip}
         aria-expanded={open}
         className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left sm:gap-3 sm:px-4"
       >
-        <Ring done={doneCount} total={note.steps.length} />
+        <StatusGlyph state={state} size={22} />
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3">Tracker</span>
           <span className={`block truncate text-sm font-medium ${allDone ? "text-done" : "text-text"}`}>{summary}</span>
+        </span>
+        <span className="shrink-0 text-[11px] font-medium tabular-nums text-text-3">
+          {doneCount}/{total}
         </span>
         {failed && <span className="shrink-0 text-xs text-danger">Couldn&apos;t save</span>}
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-text-3">
@@ -65,164 +89,48 @@ export function TrackerPanel({ note, onPickPlatforms }: { note: Note; onPickPlat
       </button>
 
       {open && (
-        <div className="border-t border-border px-3 pb-4 pt-3.5 sm:px-4">
-          {prod.length > 1 && (
-            <Section title="Production">
-              <Pipeline steps={prod} isDone={isDone} onToggle={toggle} />
-            </Section>
-          )}
-          {prod.length === 1 && (
-            <Section title="Production">
-              <div className="flex flex-wrap gap-2">
-                <Pill label={stepLabel(prod[0].key).label} done={isDone(prod[0])} date={prod[0].doneAt} onClick={() => toggle(prod[0])} />
-              </div>
-            </Section>
-          )}
+        <div className="border-t border-border px-3 pb-3 pt-1 sm:px-4">
+          <Tab title="Production" />
+          <List steps={prod} render={row} />
 
-          <Section title="Publish" trailing={pub.length > 0 ? `${postedDone}/${pub.length}` : undefined}>
-            {pub.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {pub.map((s) => {
-                  const { label, short } = stepLabel(s.key);
-                  return (
-                    // Skip the badge when it just repeats the name (X), so the pill doesn't read "X X".
-                    <Pill key={s.key} label={label} badge={short === label ? undefined : short} done={isDone(s)} date={s.doneAt} onClick={() => toggle(s)} />
-                  );
-                })}
-              </div>
-            ) : (
+          <Tab title="Publish" count={pub.length ? `${postedDone}/${pub.length}` : undefined} />
+          {pub.length > 0 ? (
+            <List steps={pub} render={row} />
+          ) : (
+            <div className="pb-2 pt-1">
               <EmptyPlatforms onPickPlatforms={onPickPlatforms} />
-            )}
-          </Section>
+            </div>
+          )}
         </div>
       )}
     </section>
   );
 }
 
-/** Small progress ring: quiet at a glance, exact when you look. */
-function Ring({ done, total }: { done: number; total: number }) {
-  const C = 2 * Math.PI * 8;
-  const pct = total > 0 ? done / total : 0;
-  const complete = total > 0 && done === total;
+/** Section label with the short underline indicator from the reference. */
+function Tab({ title, count }: { title: string; count?: string }) {
   return (
-    <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-      <svg viewBox="0 0 20 20" className="h-8 w-8 -rotate-90" aria-hidden>
-        <circle cx="10" cy="10" r="8" fill="none" strokeWidth="2" className="stroke-border" />
-        {pct > 0 && (
-          <circle
-            cx="10" cy="10" r="8" fill="none" strokeWidth="2" strokeLinecap="round"
-            strokeDasharray={`${pct * C} ${C}`}
-            className="stroke-done transition-[stroke-dasharray] duration-300"
-          />
-        )}
-      </svg>
-      <span className={`absolute text-[10px] font-semibold tabular-nums ${complete ? "text-done" : "text-text-3"}`}>
-        {complete ? <Tick className="h-3 w-3 text-done" /> : done}
+    <div className="flex items-baseline gap-2 pt-3">
+      <span className="relative pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-2">
+        {title}
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-text" />
       </span>
-    </span>
-  );
-}
-
-function Section({ title, trailing, children }: { title: string; trailing?: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-0 first:mt-0 [&+&]:mt-5">
-      <div className="mb-2.5 flex items-baseline gap-2">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3">{title}</h3>
-        {trailing && <span className="text-[11px] tabular-nums text-text-3">{trailing}</span>}
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      {children}
+      {count && <span className="text-[11px] tabular-nums text-text-3">{count}</span>}
     </div>
   );
 }
 
-/** Written → Shot → Edited as a connected track. The whole column is the tap target. */
-function Pipeline({
-  steps, isDone, onToggle,
-}: { steps: StepState[]; isDone: (s: StepState) => boolean; onToggle: (s: StepState) => void }) {
+/** Rows separated by dotted hairlines. */
+function List({ steps, render }: { steps: StepState[]; render: (s: StepState) => React.ReactNode }) {
   return (
-    // Capped so the rails stay a readable length on a wide screen instead of stretching across it.
-    <div className="flex max-w-[26rem] items-start">
-      {steps.map((s, i) => {
-        const done = isDone(s);
-        const prevDone = i > 0 && isDone(steps[i - 1]);
-        const nextDone = i < steps.length - 1 && isDone(steps[i + 1]);
-        const { label } = stepLabel(s.key);
-        return (
-          <button
-            key={s.key}
-            type="button"
-            onClick={() => onToggle(s)}
-            aria-pressed={done}
-            aria-label={`${label}: ${done ? "done" : "not done"}`}
-            className="group flex min-w-0 flex-1 flex-col items-center rounded-xl py-1.5 transition-colors duration-150 hover:bg-surface-2"
-          >
-            <span className="flex w-full items-center" aria-hidden>
-              <Rail filled={done && prevDone} hidden={i === 0} />
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 ${
-                  done
-                    ? "border-done bg-done text-white"
-                    : "border-border bg-surface text-transparent group-hover:border-text-3"
-                }`}
-              >
-                <Tick className="h-3.5 w-3.5" />
-              </span>
-              <Rail filled={done && nextDone} hidden={i === steps.length - 1} />
-            </span>
-            <span className={`mt-1.5 max-w-full truncate px-0.5 text-[13px] font-medium transition-colors duration-150 ${done ? "text-text" : "text-text-2"}`}>
-              {label}
-            </span>
-            <span className="mt-0.5 block h-3.5 text-[11px] leading-none text-text-3">{done ? fmtDate(s.doneAt) : ""}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function Rail({ filled, hidden }: { filled: boolean; hidden: boolean }) {
-  return (
-    <span
-      className={`h-0.5 flex-1 rounded-full transition-colors duration-200 ${
-        hidden ? "bg-transparent" : filled ? "bg-done" : "bg-border"
-      }`}
-    />
-  );
-}
-
-/** Platform (or single-step) toggle. Sized for thumbs, shaped like a chip. */
-function Pill({
-  label, badge, done, date, onClick,
-}: { label: string; badge?: string; done: boolean; date: string | null; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={done}
-      aria-label={`${badge ? `Posted on ${label}` : label}: ${done ? "done" : "not done"}`}
-      className={`flex min-h-11 items-center gap-2 rounded-full border pr-3.5 text-left transition-colors duration-150 ${
-        done || badge ? "pl-3" : "pl-4"
-      } ${
-        done
-          ? "border-done/40 bg-done-soft text-text"
-          : "border-border bg-surface text-text-2 hover:border-text-3 hover:bg-surface-2"
-      }`}
-    >
-      {/* No badge and not done (e.g. X, whose short code is its name): label alone, no empty disc. */}
-      {(done || badge) && (
-        <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold leading-none transition-colors duration-150 ${
-            done ? "bg-done text-white" : "bg-surface-2 text-text-3"
-          }`}
-        >
-          {done ? <Tick className="h-3.5 w-3.5" /> : badge}
-        </span>
-      )}
-      <span className="text-[13px] font-medium">{label}</span>
-      {done && date && <span className="text-[11px] tabular-nums text-text-3">{fmtDate(date)}</span>}
-    </button>
+    <ul className="mt-1">
+      {steps.map((s, i) => (
+        <li key={s.key}>
+          {i > 0 && <DottedRule />}
+          {render(s)}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -241,13 +149,5 @@ function EmptyPlatforms({ onPickPlatforms }: { onPickPlatforms?: () => void }) {
       </svg>
       Choose platforms to track
     </button>
-  );
-}
-
-function Tick({ className = "h-3 w-3" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 12 12" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
-    </svg>
   );
 }

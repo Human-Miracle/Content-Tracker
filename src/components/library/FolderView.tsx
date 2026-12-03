@@ -6,7 +6,6 @@ import { accentClass, accentOf } from "@/lib/accent";
 import { updateFolder, useFolders, useNotes } from "@/lib/client";
 import { FolderRollup } from "@/components/tracker/FolderRollup";
 import { useShell } from "@/components/shell/ShellContext";
-import { DashedTile } from "@/components/ui/Card";
 import { IconCompose, IconNote } from "@/components/shell/icons";
 import { EmptyState } from "./EmptyState";
 import { FolderGlyph, TrayGlyph } from "./FolderGlyph";
@@ -149,12 +148,6 @@ export function FolderView() {
         ) : notes && notes.length > 0 ? (
           <div className={accentClass(accent)}>
             <NoteList notes={notes} showFolder={false} />
-            <DashedTile
-              label="New note in this folder"
-              icon={<IconCompose className="h-4 w-4" />}
-              onClick={() => newNote(id)}
-              className="mt-2.5 min-h-[76px]"
-            />
           </div>
         ) : (
           <div className={accentClass(accent)}>
@@ -202,12 +195,6 @@ export function UnfiledView() {
         ) : notes && notes.length > 0 ? (
           <div className={accent}>
             <NoteList notes={notes} showFolder={false} />
-            <DashedTile
-              label="New unfiled note"
-              icon={<IconCompose className="h-4 w-4" />}
-              onClick={() => newNote(null)}
-              className="mt-2.5 min-h-[76px]"
-            />
           </div>
         ) : (
           <div className={accent}>
