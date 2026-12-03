@@ -11,43 +11,47 @@
 :root {
   color-scheme: light;
 
-  --bg: #f6f5f1;
+  /* 生成り kinari — washi paper, with sumi ink for type. No purple, no green: the
+     palette runs blues, warm earths and pinks. */
+  --bg: #faf8f3;
   --surface: #ffffff;
-  --surface-2: #efede8;
-  --surface-3: #e6e3db;
-  --border: #e4e1d9;
-  --border-strong: #cdc8bd;
+  --surface-2: #f3f0e9;
+  --surface-3: #eae6dc;
+  --border: #e8e3d8;
+  --border-strong: #d2cbbb;
 
-  --text: #151413;
-  --text-2: #5f5a54;
+  --text: #1f1e1c;
+  --text-2: #5c5852;
   --text-3: #6e6860;
 
-  /* Primary actions are ink on paper: the one solid, confident surface. */
-  --accent: #17161a;
-  --accent-hover: #2d2b33;
-  --on-accent: #ffffff;
+  /* Primary actions are a 柿 kaki wash with an ink label — pastel, but never pale type. */
+  --accent: #f7dcc9;
+  --accent-hover: #f3d0b8;
+  --on-accent: #1f1e1c;
 
-  /* The one colour: links, the active tab, anything live. */
-  --signal: #a8541e;
-  --signal-hover: #8a4216;
-  --signal-soft: #fbeade;
+  /* The one colour: links, the active tab, anything live. The same persimmon, deep enough
+     to read as type. */
+  --signal: #985836;
+  --signal-hover: #7c4529;
+  --signal-soft: #f9e8df;
 
-  --done: #157a49;
-  --done-soft: #e1f2e8;
-  --warn: #8d650c;
-  --danger: #b93229;
+  /* Done is 藍 ai indigo rather than the usual green. */
+  --done: #2f4a73;
+  --done-soft: #dee4ee;
+  --warn: #81641b;
+  --danger: #a34455;
 
 
-  /* Folder colour families: solid (ink) / tint (fill) / edge (hairline). */
-  --a-violet: #6656d9; --a-violet-tint: #efecff; --a-violet-edge: #dad3ff;
-  --a-blue:   #276bc3; --a-blue-tint:   #e7f1fd; --a-blue-edge:   #cbdffb;
-  --a-teal:   #0b776e; --a-teal-tint:   #ddf4f1; --a-teal-edge:   #b6e6df;
-  --a-green:  #227b4a; --a-green-tint:  #e3f5e9; --a-green-edge:  #bfe9cf;
-  --a-amber:  #8d650c; --a-amber-tint:  #fbf1d8; --a-amber-edge:  #f0dca6;
-  --a-orange: #a8541e; --a-orange-tint: #fdece0; --a-orange-edge: #f7d3b5;
-  --a-rose:   #ba3d52; --a-rose-tint:   #fde8eb; --a-rose-edge:   #f9cbd3;
-  --a-pink:   #a6419c; --a-pink-tint:   #fbe9f8; --a-pink-edge:   #f1cbeb;
-  --a-slate:  #676b7a; --a-slate-tint:  #eef0f3; --a-slate-edge:  #d8dbe1;
+  /* Folder families, named for the traditional colours: ink (type) / tint (fill) / edge (hairline). */
+  --a-violet: #3b5a8c; --a-violet-tint: #e8ecf2; --a-violet-edge: #c2ccdc;  /* 藍 indigo */
+  --a-blue:   #396d9b; --a-blue-tint:   #e2edf6; --a-blue-edge:   #bdd1e2;  /* 空 sky */
+  --a-teal:   #456c90; --a-teal-tint:   #e0edf8; --a-teal-edge:   #bed1e1;  /* 水 water */
+  --a-green:  #76664b; --a-green-tint:  #efebe4; --a-green-edge:  #d4cec2;  /* 砂 sand */
+  --a-amber:  #81641b; --a-amber-tint:  #f4ebd4; --a-amber-edge:  #dbcdab;  /* 山吹 gold */
+  --a-orange: #985836; --a-orange-tint: #f9e8df; --a-orange-edge: #e4c8ba;  /* 柿 persimmon */
+  --a-rose:   #ac4759; --a-rose-tint:   #f9e7ea; --a-rose-edge:   #e8c4ca;  /* 紅梅 rose */
+  --a-pink:   #905865; --a-pink-tint:   #fae7eb; --a-pink-edge:   #e3c8ce;  /* 桜 */
+  --a-slate:  #636973; --a-slate-tint:  #ebeced; --a-slate-edge:  #cdcfd2;  /* 鼠 mouse grey */
 
   --radius-sm: 10px;
   --radius: 14px;
@@ -67,40 +71,41 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #0b0b0c;
-    --surface: #141415;
-    --surface-2: #1c1c1e;
-    --surface-3: #262628;
-    --border: #272729;
-    --border-strong: #3a3a3e;
+    /* 墨 sumi — the same paper after dark; the pastels stay, the paper goes black. */
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --surface-2: #1f1f23;
+    --surface-3: #2a2a2f;
+    --border: #2a2a2f;
+    --border-strong: #3d3d44;
 
-    --text: #f3f1ee;
-    --text-2: #a7a29c;
+    --text: #f2f0ec;
+    --text-2: #a9a49e;
     --text-3: #928e89;
 
-    --accent: #f3f1ee;
-    --accent-hover: #ffffff;
-    --on-accent: #121213;
+    --accent: #ebb598;
+    --accent-hover: #f1c5ad;
+    --on-accent: #231811;
 
-    --signal: #ef8f58;
-    --signal-hover: #f4a87b;
-    --signal-soft: #32200f;
+    --signal: #ebb598;
+    --signal-hover: #f1c5ad;
+    --signal-soft: #2f241e;
 
-    --done: #44c98c;
-    --done-soft: #112e22;
-    --warn: #ddab4f;
-    --danger: #f07b76;
+    --done: #8d9fbc;
+    --done-soft: #23272e;
+    --warn: #dfc483;
+    --danger: #e69eab;
 
 
-    --a-violet: #9d8cff; --a-violet-tint: #1e1a36; --a-violet-edge: #322b59;
-    --a-blue:   #67a8f5; --a-blue-tint:   #122338; --a-blue-edge:   #1f3a5b;
-    --a-teal:   #3fc9bb; --a-teal-tint:   #0c2b29; --a-teal-edge:   #174743;
-    --a-green:  #52c88a; --a-green-tint:  #0f2b1e; --a-green-edge:  #1c4835;
-    --a-amber:  #ddab4f; --a-amber-tint:  #2d2411; --a-amber-edge:  #493a1d;
-    --a-orange: #ef8f58; --a-orange-tint: #32200f; --a-orange-edge: #51341b;
-    --a-rose:   #ef7a90; --a-rose-tint:   #341620; --a-rose-edge:   #532435;
-    --a-pink:   #e07ad6; --a-pink-tint:   #2f1430; --a-pink-edge:   #4c234c;
-    --a-slate:  #9aa0ad; --a-slate-tint:  #1e2024; --a-slate-edge:  #30333a;
+    --a-violet: #8d9fbc; --a-violet-tint: #23272e; --a-violet-edge: #434b59;  /* 藍 indigo */
+    --a-blue:   #96bde0; --a-blue-tint:   #1f272e; --a-blue-edge:   #435463;  /* 空 sky */
+    --a-teal:   #a9cbeb; --a-teal-tint:   #20272d; --a-teal-edge:   #495866;  /* 水 water */
+    --a-green:  #cdc0a9; --a-green-tint:  #292622; --a-green-edge:  #5a544b;  /* 砂 sand */
+    --a-amber:  #dfc483; --a-amber-tint:  #2b261a; --a-amber-edge:  #61553a;  /* 山吹 gold */
+    --a-orange: #ebb598; --a-orange-tint: #2f241e; --a-orange-edge: #675043;  /* 柿 persimmon */
+    --a-rose:   #e69eab; --a-rose-tint:   #312225; --a-rose-edge:   #67474d;  /* 紅梅 rose */
+    --a-pink:   #f0bcc8; --a-pink-tint:   #2e2426; --a-pink-edge:   #685257;  /* 桜 */
+    --a-slate:  #aeb2b9; --a-slate-tint:  #252628; --a-slate-edge:  #4e5054;  /* 鼠 mouse grey */
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.7);
@@ -111,40 +116,41 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0b0b0c;
-  --surface: #141415;
-  --surface-2: #1c1c1e;
-  --surface-3: #262628;
-  --border: #272729;
-  --border-strong: #3a3a3e;
+  /* 墨 sumi — the same paper after dark; the pastels stay, the paper goes black. */
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --surface-2: #1f1f23;
+  --surface-3: #2a2a2f;
+  --border: #2a2a2f;
+  --border-strong: #3d3d44;
 
-  --text: #f3f1ee;
-  --text-2: #a7a29c;
+  --text: #f2f0ec;
+  --text-2: #a9a49e;
   --text-3: #928e89;
 
-  --accent: #f3f1ee;
-  --accent-hover: #ffffff;
-  --on-accent: #121213;
+  --accent: #ebb598;
+  --accent-hover: #f1c5ad;
+  --on-accent: #231811;
 
-  --signal: #ef8f58;
-  --signal-hover: #f4a87b;
-  --signal-soft: #32200f;
+  --signal: #ebb598;
+  --signal-hover: #f1c5ad;
+  --signal-soft: #2f241e;
 
-  --done: #44c98c;
-  --done-soft: #112e22;
-  --warn: #ddab4f;
-  --danger: #f07b76;
+  --done: #8d9fbc;
+  --done-soft: #23272e;
+  --warn: #dfc483;
+  --danger: #e69eab;
 
 
-  --a-violet: #9d8cff; --a-violet-tint: #1e1a36; --a-violet-edge: #322b59;
-  --a-blue:   #67a8f5; --a-blue-tint:   #122338; --a-blue-edge:   #1f3a5b;
-  --a-teal:   #3fc9bb; --a-teal-tint:   #0c2b29; --a-teal-edge:   #174743;
-  --a-green:  #52c88a; --a-green-tint:  #0f2b1e; --a-green-edge:  #1c4835;
-  --a-amber:  #ddab4f; --a-amber-tint:  #2d2411; --a-amber-edge:  #493a1d;
-  --a-orange: #ef8f58; --a-orange-tint: #32200f; --a-orange-edge: #51341b;
-  --a-rose:   #ef7a90; --a-rose-tint:   #341620; --a-rose-edge:   #532435;
-  --a-pink:   #e07ad6; --a-pink-tint:   #2f1430; --a-pink-edge:   #4c234c;
-  --a-slate:  #9aa0ad; --a-slate-tint:  #1e2024; --a-slate-edge:  #30333a;
+  --a-violet: #8d9fbc; --a-violet-tint: #23272e; --a-violet-edge: #434b59;  /* 藍 indigo */
+  --a-blue:   #96bde0; --a-blue-tint:   #1f272e; --a-blue-edge:   #435463;  /* 空 sky */
+  --a-teal:   #a9cbeb; --a-teal-tint:   #20272d; --a-teal-edge:   #495866;  /* 水 water */
+  --a-green:  #cdc0a9; --a-green-tint:  #292622; --a-green-edge:  #5a544b;  /* 砂 sand */
+  --a-amber:  #dfc483; --a-amber-tint:  #2b261a; --a-amber-edge:  #61553a;  /* 山吹 gold */
+  --a-orange: #ebb598; --a-orange-tint: #2f241e; --a-orange-edge: #675043;  /* 柿 persimmon */
+  --a-rose:   #e69eab; --a-rose-tint:   #312225; --a-rose-edge:   #67474d;  /* 紅梅 rose */
+  --a-pink:   #f0bcc8; --a-pink-tint:   #2e2426; --a-pink-edge:   #685257;  /* 桜 */
+  --a-slate:  #aeb2b9; --a-slate-tint:  #252628; --a-slate-edge:  #4e5054;  /* 鼠 mouse grey */
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.7);

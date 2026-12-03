@@ -22,20 +22,24 @@ Tailwind classes map to the CSS variables:
 | Page / card / raised / pressed | `bg-bg` `bg-surface` `bg-surface-2` `bg-surface-3` |
 | Hairlines | `border-border`, `border-border-strong` |
 | Text: primary / secondary / muted | `text-text` `text-text-2` `text-text-3` |
-| Primary action (ink on paper, paper on black) | `bg-accent` `text-on-accent` `hover:bg-accent-hover` |
+| Primary action (柿 kaki wash, ink label) | `bg-accent` `text-on-accent` `hover:bg-accent-hover` |
 | The one colour — links, active tab, anything live | `text-signal` `bg-signal-soft` `border-signal` `hover:text-signal-hover` |
 | State | `text-done` `bg-done-soft` `text-warn` `text-danger` |
 | Shadows | `shadow-[var(--shadow-sm)]` `-md` `-lg` |
 
 ### Folder colour
 
-The palette is ink plus one signal colour: solid actions are near-black on paper and
-near-white on black, and the warm orange from the logo is reserved for links, the active
-tab and live state. Never use `bg-accent` as a tint or `text-signal` as body copy.
+The palette is Japanese pastel: 生成り washi paper under 墨 sumi type, with the folder
+families named for traditional colours. **No purple and no green anywhere** — the range runs
+blues (藍 ai, 空 sora, 水 mizu), warm earths (砂 suna, 山吹 yamabuki, 柿 kaki) and pinks
+(紅梅 kōbai, 桜 sakura), plus 鼠 nezumi grey. Done state is indigo, not the usual green.
+Pastels are fills, never type: a solid action is a pastel wash with an ink label, and
+`text-signal` is the deep persimmon, not the pastel one. Never use `bg-accent` as a tint.
 
-Every text/background pair in the shipped UI clears WCAG AA (4.5:1) in both themes, and
-each folder family's solid colour clears AA on its own tint and on white. Keep it that way:
-check any colour you change against the surfaces it actually lands on.
+Every text/background pair in the shipped UI clears WCAG AA (4.5:1) in both themes. Each
+family's tint has to carry three things: its own ink, body type, and muted `text-3` — that
+last one is what sets how pale a tint must be. Check any colour you change against all
+three, on the surfaces it actually lands on.
 
 `src/lib/accent.ts` assigns each folder one of eight families (stable from its id, or the
 `folder.color` the user picked). Put `accentClass(accentOf(folder))` on a wrapper, then use

@@ -32,7 +32,7 @@ export function applyTheme(pref: ThemePref) {
   root.dataset.theme = dark ? "dark" : "light";
   root.style.colorScheme = dark ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#0b0b0c" : "#f6f5f1");
+  if (meta) meta.setAttribute("content", dark ? "#0e0e10" : "#faf8f3");
 }
 
 export function setTheme(pref: ThemePref) {
