@@ -17,7 +17,7 @@ export function FolderGlyph({
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className="text-[var(--c)]">
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className="text-[var(--c,currentColor)]">
         <path d="M2.4 6.5A2.6 2.6 0 0 1 5 3.9h3.9c.82 0 1.59.39 2.08 1.04l.86 1.16h6.16A2.6 2.6 0 0 1 20.6 8.7v9.4a2.6 2.6 0 0 1-2.6 2.6H5a2.6 2.6 0 0 1-2.6-2.6z" />
       </svg>
       {emoji && (

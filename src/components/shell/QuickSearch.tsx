@@ -35,7 +35,8 @@ function Highlight({ text, needle }: { text: string; needle: string }) {
 
 /** Cmd/Ctrl+K palette. A top sheet on a phone, a centred palette from sm up. */
 export function QuickSearch({ onClose }: { onClose: () => void }) {
-  useOverlay(onClose);
+  const box = useRef<HTMLDivElement>(null);
+  useOverlay(onClose, box);
   const router = useRouter();
   const [q, setQ] = useState("");
   const [dq, setDq] = useState("");
@@ -103,6 +104,8 @@ export function QuickSearch({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-start justify-center sm:px-4 sm:pt-[12vh]">
       <Scrim onClose={onClose} />
       <div
+        ref={box}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Search notes"

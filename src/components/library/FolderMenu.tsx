@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useSWRConfig } from "swr";
-import { ACCENTS, ACCENT_LABELS, accentClass, accentOf, autoAccent, type AccentKey } from "@/lib/accent";
+import { ACCENTS, ACCENT_LABELS, accentClass, autoAccent, type AccentKey } from "@/lib/accent";
 import type { Folder } from "@/lib/api-types";
 import { deleteFolder, updateFolder } from "@/lib/client";
 import { IconCheck, IconMore, IconPencil, IconTrash } from "@/components/shell/icons";

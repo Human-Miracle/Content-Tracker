@@ -2,17 +2,34 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteFolder, updateFolder, useFolders, useNotes } from "@/lib/client";
+import { accentClass, accentOf } from "@/lib/accent";
+import { updateFolder, useFolders, useNotes } from "@/lib/client";
 import { FolderRollup } from "@/components/tracker/FolderRollup";
 import { useShell } from "@/components/shell/ShellContext";
-import { IconCompose, IconMore, IconNote, IconPencil, IconTrash } from "@/components/shell/icons";
+import { DashedTile } from "@/components/ui/Card";
+import { IconCompose, IconNote } from "@/components/shell/icons";
 import { EmptyState } from "./EmptyState";
+import { FolderGlyph, TrayGlyph } from "./FolderGlyph";
+import { FolderMenu } from "./FolderMenu";
 import { InlineInput } from "./InlineInput";
 import { NoteList } from "./NoteList";
-import { PageHeader, SectionHead, iconBtn, textBtn } from "./PageHeader";
-import { Popover, menuItem } from "./Popover";
+import { PageHeader, SectionHead, textBtn } from "./PageHeader";
 import { Bone, NoteListSkeleton } from "./Skeletons";
 import { folderLabel, plural, splitEmoji } from "./format";
+
+/** The tinted banner both of these screens wear. Bleeds to the edges on a phone. */
+function TintHeader({ accent, children }: { accent: string; children: React.ReactNode }) {
+  return (
+    <div className={accent}>
+      <div className="-mx-4 rounded-b-[28px] border-b border-[var(--c-edge)] bg-[var(--c-tint)] px-4 pb-6 sm:-mx-6 sm:rounded-[28px] sm:border sm:px-6">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const primaryBtn =
+  "inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover";
 
 export function FolderView() {
   const { id } = useParams<{ id: string }>();
@@ -22,99 +39,103 @@ export function FolderView() {
   const { data: notes, isLoading } = useNotes({ folderId: id });
   const folder = folders?.find((f) => f.id === id);
   const [renaming, setRenaming] = useState(false);
-  const [menu, setMenu] = useState(false);
-  const [confirming, setConfirming] = useState(false);
 
   if (!foldersLoading && folders && !folder) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 pt-16 sm:px-6">
-        <EmptyState icon={<IconNote />} title="This folder is gone" body="It may have been deleted on another device." action={<Link href="/" className={textBtn}>Back to Library</Link>} />
+      <div className="mx-auto w-full max-w-5xl px-4 pt-20 sm:px-6">
+        <EmptyState
+          icon={<IconNote className="h-6 w-6" />}
+          title="This folder is gone"
+          body="It may have been deleted on another device."
+          action={
+            <Link href="/" className={primaryBtn}>
+              Back to Library
+            </Link>
+          }
+        />
       </div>
     );
   }
 
-  const closeMenu = () => { setMenu(false); setConfirming(false); };
+  const accent = accentOf(folder);
 
-  const title = renaming && folder ? (
-    <InlineInput
-      ariaLabel="Folder name"
-      initial={folderLabel(folder)}
-      className="h-10 text-[22px] font-semibold"
-      onCancel={() => setRenaming(false)}
-      onCommit={async (v) => {
-        setRenaming(false);
-        const { emoji, name } = splitEmoji(v);
-        await updateFolder(folder.id, { name, emoji });
-      }}
-    />
-  ) : folder ? (
-    <button type="button" onClick={() => setRenaming(true)} className="max-w-full truncate text-left" title="Rename">
-      {folderLabel(folder)}
-    </button>
+  const title = folder ? (
+    renaming ? (
+      <InlineInput
+        ariaLabel="Folder name"
+        initial={folderLabel(folder)}
+        className="h-12 text-[24px] font-bold tracking-[-0.02em]"
+        onCancel={() => setRenaming(false)}
+        onCommit={async (v) => {
+          setRenaming(false);
+          const { emoji, name } = splitEmoji(v);
+          await updateFolder(folder.id, { name, emoji });
+        }}
+      />
+    ) : (
+      <span className="flex min-w-0 items-center gap-3">
+        <FolderGlyph emoji={folder.emoji} size={40} />
+        <button
+          type="button"
+          onClick={() => setRenaming(true)}
+          title="Rename"
+          className="min-w-0 truncate rounded-lg text-left"
+        >
+          {folder.name}
+        </button>
+      </span>
+    )
   ) : (
-    <Bone className="h-8 w-48" />
+    <span className="flex items-center gap-3">
+      <Bone className="h-10 w-10" />
+      <Bone className="h-7 w-40" />
+    </span>
   );
 
+  const { done, total } = folder
+    ? Object.values(folder.rollup ?? {}).reduce(
+        (a, v) => ({ done: a.done + v.done, total: a.total + v.total }),
+        { done: 0, total: 0 },
+      )
+    : { done: 0, total: 0 };
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 sm:px-6">
-      <PageHeader
-        back={{ href: "/", label: "Library" }}
-        title={title}
-        newNoteFolderId={id}
-        sub={folder ? plural(folder.noteCount, "note") : " "}
-        actions={
-          folder && (
-            <Popover
-              open={menu}
-              onClose={closeMenu}
-              label="Folder actions"
-              className="w-64"
-              trigger={
-                <button type="button" aria-label="Folder actions" aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))} className={iconBtn}>
-                  <IconMore />
-                </button>
-              }
-            >
-              {confirming ? (
-                <div className="p-2">
-                  <p className="text-sm font-medium text-text">Delete “{folder.name}”?</p>
-                  <p className="mt-1 text-xs text-text-2">
-                    {folder.noteCount ? `Its ${plural(folder.noteCount, "note")} will be deleted too. ` : ""}This can&apos;t be undone.
-                  </p>
-                  <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => setConfirming(false)} className="h-9 flex-1 rounded-lg border border-border text-sm transition-colors duration-150 hover:bg-surface-2">Cancel</button>
-                    <button
-                      type="button"
-                      autoFocus
-                      onClick={async () => { closeMenu(); router.push("/"); await deleteFolder(folder.id); }}
-                      className="h-9 flex-1 rounded-lg bg-danger text-sm font-medium text-white transition-opacity duration-150 hover:opacity-90"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <button type="button" className={menuItem} onClick={() => { closeMenu(); setRenaming(true); }}>
-                    <IconPencil className="h-4 w-4 text-text-2" /> Rename
-                  </button>
-                  <button type="button" className={`${menuItem} text-danger`} onClick={() => setConfirming(true)}>
-                    <IconTrash className="h-4 w-4" /> Delete folder…
-                  </button>
-                </>
-              )}
-            </Popover>
-          )
-        }
-      />
+    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
+      <TintHeader accent={accentClass(accent)}>
+        <PageHeader
+          back={{ href: "/", label: "Library" }}
+          title={title}
+          newNoteFolderId={id}
+          sub={
+            folder ? (
+              <span className="tabular-nums">
+                {plural(folder.noteCount, "note")}
+                {total > 0 && ` · ${done} of ${total} steps done`}
+              </span>
+            ) : (
+              " "
+            )
+          }
+          actions={
+            folder && (
+              <FolderMenu
+                folder={folder}
+                onRename={() => setRenaming(true)}
+                onDeleted={() => router.push("/")}
+                triggerClassName="h-11 w-11 hover:bg-surface/70"
+              />
+            )
+          }
+        />
+      </TintHeader>
 
       {folder && folder.noteCount > 0 && (
-        <div className="mt-5 rounded-xl border border-border bg-surface p-4">
+        <div className="mt-5 rounded-[20px] border border-border bg-surface p-4">
           <FolderRollup folder={folder} />
         </div>
       )}
 
-      <section className="mt-7">
+      <section className="mt-8">
         <SectionHead
           title="Notes"
           action={
@@ -126,18 +147,28 @@ export function FolderView() {
         {isLoading ? (
           <NoteListSkeleton />
         ) : notes && notes.length > 0 ? (
-          <NoteList notes={notes} />
+          <div className={accentClass(accent)}>
+            <NoteList notes={notes} showFolder={false} />
+            <DashedTile
+              label="New note in this folder"
+              icon={<IconCompose className="h-4 w-4" />}
+              onClick={() => newNote(id)}
+              className="mt-2.5 min-h-[76px]"
+            />
+          </div>
         ) : (
-          <EmptyState
-            icon={<IconNote />}
-            title="Nothing in here yet"
-            body="Notes you start here stay in this folder. You can also move existing notes in from the note screen."
-            action={
-              <button type="button" onClick={() => newNote(id)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-90">
-                <IconCompose className="h-4 w-4" /> New note
-              </button>
-            }
-          />
+          <div className={accentClass(accent)}>
+            <EmptyState
+              icon={<FolderGlyph size={26} />}
+              title="Nothing in here yet"
+              body="Notes you start here stay in this folder. You can also move a note in from its own screen."
+              action={
+                <button type="button" onClick={() => newNote(id)} className={primaryBtn}>
+                  <IconCompose className="h-4 w-4" /> New note
+                </button>
+              }
+            />
+          </div>
         )}
       </section>
     </div>
@@ -147,21 +178,50 @@ export function FolderView() {
 export function UnfiledView() {
   const { newNote } = useShell();
   const { data: notes, isLoading } = useNotes({ unfiled: true });
+  const accent = accentClass("slate");
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 sm:px-6">
-      <PageHeader back={{ href: "/", label: "Library" }} title="Unfiled" sub={notes ? plural(notes.length, "note") : " "} />
-      <section className="mt-7">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
+      <TintHeader accent={accent}>
+        <PageHeader
+          back={{ href: "/", label: "Library" }}
+          title={
+            <span className="flex min-w-0 items-center gap-3">
+              <TrayGlyph size={36} className="text-[var(--c)]" />
+              <span className="truncate">Unfiled</span>
+            </span>
+          }
+          sub={notes ? <span className="tabular-nums">{plural(notes.length, "note")}</span> : " "}
+        />
+      </TintHeader>
+
+      <section className="mt-8">
+        <SectionHead title="Notes" />
         {isLoading ? (
           <NoteListSkeleton />
         ) : notes && notes.length > 0 ? (
-          <NoteList notes={notes} />
+          <div className={accent}>
+            <NoteList notes={notes} showFolder={false} />
+            <DashedTile
+              label="New unfiled note"
+              icon={<IconCompose className="h-4 w-4" />}
+              onClick={() => newNote(null)}
+              className="mt-2.5 min-h-[76px]"
+            />
+          </div>
         ) : (
-          <EmptyState
-            icon={<IconNote />}
-            title="Everything's filed"
-            body="Notes that aren't in a folder land here."
-            action={<button type="button" onClick={() => newNote(null)} className={textBtn}><IconCompose className="h-4 w-4" /> New note</button>}
-          />
+          <div className={accent}>
+            <EmptyState
+              icon={<TrayGlyph size={26} />}
+              title="The tray is clear"
+              body="Anything you write without picking a folder waits here until it has a home."
+              action={
+                <button type="button" onClick={() => newNote(null)} className={primaryBtn}>
+                  <IconCompose className="h-4 w-4" /> New note
+                </button>
+              }
+            />
+          </div>
         )}
       </section>
     </div>
