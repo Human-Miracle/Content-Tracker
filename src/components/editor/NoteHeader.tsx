@@ -136,12 +136,13 @@ export function NoteHeader({
   const platformSummary = PLATFORMS.filter((p) => note.platforms.includes(p.key)).map((p) => p.short).join(" ");
 
   return (
-    <header className={`sticky top-0 z-30 bg-bg pt-[var(--safe-t)] ${colour}`}>
+    <header className={`sticky top-0 z-30 bg-bg pt-[var(--safe-t)] md:pt-5 ${colour}`}>
       <div className="mx-auto flex h-14 w-full max-w-[744px] items-center gap-1 px-2 sm:px-6">
+        {/* Shown at every width: on a desktop the sidebar is a shortcut, not a way back. */}
         <Link
           href={backHref}
           aria-label={`Back to ${backLabel}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--c)] transition-colors duration-150 hover:bg-surface-2 md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--c)] transition-colors duration-150 hover:bg-surface-2"
         >
           <IconChevronLeft className="h-5 w-5" />
         </Link>

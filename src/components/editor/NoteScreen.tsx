@@ -225,7 +225,7 @@ function BodySkeleton() {
 export function NoteScreenSkeleton() {
   return (
     <div className="flex min-h-dvh flex-col" aria-busy="true" aria-label="Loading note">
-      <div className="h-[calc(56px+var(--safe-t))]" />
+      <div className="h-[calc(56px+var(--safe-t))] md:h-[calc(76px+var(--safe-t))]" />
       <div className="mx-auto w-full max-w-[744px] px-5 sm:px-8">
         <div className="min-h-12 pt-1 sm:pt-3"><Bone className="h-12 w-full rounded-2xl" /></div>
         <Bone className="mt-8 h-9 w-2/3 sm:mt-10 sm:h-11" />
