@@ -1,0 +1,232 @@
+"use client";
+import "./editor.css";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Placeholder from "@tiptap/extension-placeholder";
+import { CharacterCount } from "@tiptap/extension-character-count";
+import type { Note } from "@/lib/api-types";
+import { deleteNote, useNote } from "@/lib/client";
+import { TrackerPanel } from "@/components/tracker/TrackerPanel";
+import { EmptyState } from "@/components/library/EmptyState";
+import { Bone } from "@/components/library/Skeletons";
+import { IconNote } from "@/components/shell/icons";
+import { BubbleBar } from "./BubbleBar";
+import { NoteHeader } from "./NoteHeader";
+import { useAutosave } from "./useAutosave";
+
+const WPM = 150; // comfortable read-aloud pace for video scripts
+
+function parseContent(raw: string): JSONContent | string {
+  if (!raw) return "";
+  try { return JSON.parse(raw) as JSONContent; } catch { return raw; }
+}
+
+export function NoteScreen() {
+  const { id } = useParams<{ id: string }>();
+  const { data: note, error } = useNote(id);
+
+  if (error && !note) {
+    return (
+      <div className="mx-auto w-full max-w-[680px] px-5 pt-[calc(var(--safe-t)+64px)]">
+        <EmptyState
+          icon={<IconNote />}
+          title="This note isn't here"
+          body="It may have been deleted, or the link is wrong."
+          action={<Link href="/" className="text-sm font-medium text-accent">Back to Library</Link>}
+        />
+      </div>
+    );
+  }
+  if (!note) return <NoteScreenSkeleton />;
+  // Keyed so switching notes gets a fresh editor + autosave instance.
+  return <NoteEditor key={note.id} note={note} />;
+}
+
+function NoteEditor({ note }: { note: Note }) {
+  const router = useRouter();
+  const [title, setTitle] = useState(note.title);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const titleValue = useRef(note.title);
+  const editorRef = useRef<Editor | null>(null);
+  const initialUpdatedAt = useRef(note.updatedAt);
+
+  const { engine, status } = useAutosave(note.id);
+  useEffect(() => {
+    engine.setReader(() => {
+      const ed = editorRef.current;
+      return {
+        title: titleValue.current,
+        content: ed ? (ed.isEmpty ? "" : JSON.stringify(ed.getJSON())) : note.content,
+        plainText: ed ? ed.getText({ blockSeparator: "\n" }) : "",
+      };
+    });
+  }, [engine, note.content]);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [1, 2, 3] },
+        link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+      }),
+      Placeholder.configure({
+        placeholder: note.type === "script" ? "Start with the hook…" : "Write your post…",
+      }),
+      CharacterCount,
+    ],
+    content: parseContent(note.content),
+    editorProps: {
+      attributes: {
+        class: "note-body",
+        "aria-label": "Note body",
+        "aria-multiline": "true",
+        role: "textbox",
+        spellcheck: "true",
+        autocapitalize: "sentences",
+      },
+      handleKeyDown: (view, e) => {
+        // Arrow up from the very start of the body returns to the title.
+        if (e.key === "ArrowUp" && view.state.selection.empty && view.state.selection.from <= 1) {
+          titleRef.current?.focus();
+          return true;
+        }
+        return false;
+      },
+    },
+    onUpdate: () => engine.markDirty("content"),
+    onBlur: () => void engine.flush(),
+  });
+  useEffect(() => { editorRef.current = editor; }, [editor]);
+
+  // If a newer version arrives (another device) before anything was typed here, show it.
+  useEffect(() => {
+    if (!editor || engine.isTouched()) return;
+    if (note.updatedAt > initialUpdatedAt.current) {
+      initialUpdatedAt.current = note.updatedAt;
+      const current = editor.isEmpty ? "" : JSON.stringify(editor.getJSON());
+      if (current !== note.content) editor.commands.setContent(parseContent(note.content), { emitUpdate: false });
+      if (titleValue.current !== note.title) { titleValue.current = note.title; setTitle(note.title); }
+    }
+  }, [editor, engine, note.updatedAt, note.content, note.title]);
+
+  // Grow the title to fit (field-sizing isn't everywhere yet).
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = "0px";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [title]);
+
+  // Brand-new notes start in the title; existing ones don't steal focus.
+  useEffect(() => {
+    if (!note.title && !note.content) titleRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onDelete = async () => {
+    engine.disable();
+    router.replace(note.folderId ? `/folders/${note.folderId}` : "/");
+    await deleteNote(note.id);
+  };
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <NoteHeader note={note} status={status} detailsOpen={detailsOpen} setDetailsOpen={setDetailsOpen} onDelete={onDelete} />
+
+      <div className="mx-auto w-full max-w-[680px] flex-1 px-5 sm:px-8 md:px-0">
+        <div className="pt-2 md:pt-6">
+          <TrackerPanel note={note} onPickPlatforms={() => { window.scrollTo({ top: 0 }); setDetailsOpen(true); }} />
+        </div>
+
+        <textarea
+          ref={titleRef}
+          value={title}
+          rows={1}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\n/g, " ");
+            titleValue.current = v;
+            setTitle(v);
+            engine.markDirty("title");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || (e.key === "ArrowDown" && e.currentTarget.selectionStart === title.length)) {
+              e.preventDefault();
+              if (!editor) return;
+              // Focus synchronously so the very next keystroke lands in the body, not the title.
+              editor.view.focus();
+              editor.commands.setTextSelection(1);
+            }
+          }}
+          onBlur={() => void engine.flush()}
+          placeholder="Untitled"
+          aria-label="Title"
+          maxLength={200}
+          enterKeyHint="next"
+          className="note-title mt-7 block w-full bg-transparent font-serif text-[30px] font-semibold leading-[1.2] tracking-[-0.01em] text-text outline-none placeholder:text-text-3 sm:text-[36px]"
+        />
+
+        <div
+          className="mt-4 cursor-text pb-[40vh] font-serif text-[18.5px] leading-[1.75] text-text sm:text-[19.5px]"
+          onClick={(e) => {
+            // Clicking the empty space below the text focuses the end of the doc.
+            if (e.target === e.currentTarget) editor?.commands.focus("end");
+          }}
+        >
+          {editor ? <EditorContent editor={editor} /> : <BodySkeleton />}
+          {editor && <BubbleBar editor={editor} />}
+        </div>
+      </div>
+
+      {editor && <Stats editor={editor} type={note.type} />}
+    </div>
+  );
+}
+
+function Stats({ editor, type }: { editor: Editor; type: Note["type"] }) {
+  const { words, chars } = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({ words: e.storage.characterCount.words(), chars: e.storage.characterCount.characters() }),
+  });
+  const secs = Math.round((words / WPM) * 60);
+  const read = secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  return (
+    <footer className="pointer-events-none sticky bottom-0 z-20 bg-gradient-to-t from-bg via-bg/90 to-transparent pb-[calc(var(--safe-b)+10px)] pt-6">
+      <p className="mx-auto max-w-[680px] px-5 text-xs tabular-nums text-text-3 sm:px-8 md:px-0">
+        {words.toLocaleString()} {words === 1 ? "word" : "words"}
+        <span className="mx-1.5">·</span>
+        {type === "script" ? (
+          <span title={`At ~${WPM} words per minute`}>~{read} read aloud</span>
+        ) : (
+          <span>{chars.toLocaleString()} characters</span>
+        )}
+      </p>
+    </footer>
+  );
+}
+
+function BodySkeleton() {
+  return (
+    <div className="space-y-3 pt-1.5" aria-hidden>
+      <Bone className="h-4 w-full" />
+      <Bone className="h-4 w-11/12" />
+      <Bone className="h-4 w-4/6" />
+    </div>
+  );
+}
+
+export function NoteScreenSkeleton() {
+  return (
+    <div className="flex min-h-dvh flex-col" aria-busy="true" aria-label="Loading note">
+      <div className="h-[calc(48px+var(--safe-t))]" />
+      <div className="mx-auto w-full max-w-[680px] px-5 sm:px-8 md:px-0">
+        <div className="pt-2 md:pt-6"><Bone className="h-11 w-full rounded-xl" /></div>
+        <Bone className="mt-8 h-9 w-2/3" />
+        <div className="mt-6"><BodySkeleton /></div>
+      </div>
+    </div>
+  );
+}

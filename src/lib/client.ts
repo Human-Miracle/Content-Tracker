@@ -4,9 +4,11 @@ import useSWR, { mutate as globalMutate } from "swr";
 import type { Folder, Note, NoteSummary } from "./api-types";
 import type { StepKey } from "./platforms";
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
+async function api<T>(url: string, init?: RequestInit, redirectOn401 = true): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
-  if (res.status === 401) { window.location.href = "/login"; throw new Error("unauthorized"); }
+  // Hard navigation on purpose: drops all in-memory data when the session is gone.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  if (res.status === 401) { if (redirectOn401) window.location.href = "/login"; throw new Error("unauthorized"); }
   if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? res.statusText);
   return res.json();
 }
@@ -34,6 +36,6 @@ export const deleteFolder = async (id: string) => { await api(`/api/folders/${id
 export const createNote = async (body: { folderId?: string | null; type?: "script" | "post"; title?: string; platforms?: string[] }) => { const n = await api<Note>("/api/notes", { method: "POST", body: JSON.stringify(body) }); await refreshAll(); return n; };
 /** Autosave endpoint. Does NOT refresh lists by default so typing never causes list churn; call refreshAll() on blur/leave. */
 export const saveNote = (id: string, patch: Partial<Pick<Note, "folderId" | "type" | "title" | "content" | "platforms">> & { plainText?: string }) =>
-  api<Note>(`/api/notes/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
+  api<Note>(`/api/notes/${id}`, { method: "PATCH", body: JSON.stringify(patch) }, false);
 export const deleteNote = async (id: string) => { await api(`/api/notes/${id}`, { method: "DELETE" }); await refreshAll(); };
 export const setStep = async (noteId: string, stepKey: StepKey, done: boolean) => { const n = await api<Note>(`/api/notes/${noteId}/steps`, { method: "PUT", body: JSON.stringify({ stepKey, done }) }); await refreshAll(); globalMutate(`/api/notes/${noteId}`, n, false); return n; };
