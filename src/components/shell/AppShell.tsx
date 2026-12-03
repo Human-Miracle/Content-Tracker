@@ -95,10 +95,10 @@ function TabBar({ pathname, onSearch, onSettings, onNew }: { pathname: string; o
 }
 
 function Tab({ href, label, icon, active, onClick }: { href?: string; label: string; icon: React.ReactNode; active?: boolean; onClick?: () => void }) {
-  const cls = `flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors duration-150 ${active ? "text-accent" : "text-text-3"}`;
+  const cls = `flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors duration-150 ${active ? "text-signal" : "text-text-3"}`;
   const inner = (
     <>
-      <span className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200 ${active ? "bg-accent-soft" : ""}`}>{icon}</span>
+      <span className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200 ${active ? "bg-signal-soft" : ""}`}>{icon}</span>
       {label}
     </>
   );

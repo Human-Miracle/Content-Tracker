@@ -8,6 +8,7 @@ import { InlineInput } from "@/components/library/InlineInput";
 import { Bone } from "@/components/library/Skeletons";
 import { createFolderFromInput, lockApp } from "./actions";
 import { useShell } from "./ShellContext";
+import { Mark } from "./Mark";
 import { ThemeControl } from "./ThemeControl";
 import { IconCompose, IconInbox, IconLibrary, IconLock, IconPlus, IconSearch, IconTracker } from "./icons";
 
@@ -16,11 +17,7 @@ const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(n
 export function Wordmark() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-accent text-on-accent shadow-[var(--shadow-sm)]">
-        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-          <path d="M6 8h12M6 12h8M6 16h10" />
-        </svg>
-      </span>
+      <Mark className="h-8 w-8 shrink-0" />
       <span className="text-[17px] font-bold leading-none tracking-[-0.02em]">
         Content <span className="font-serif font-normal italic text-text-2">tracker</span>
       </span>
@@ -112,7 +109,7 @@ export function Sidebar() {
           </div>
         )}
         {folders && folders.length === 0 && !adding && (
-          <button type="button" onClick={() => setAdding(true)} className="w-full rounded-xl border border-dashed border-border-strong px-3 py-3 text-left text-[13px] text-text-3 transition-colors duration-150 hover:border-accent hover:text-accent">
+          <button type="button" onClick={() => setAdding(true)} className="w-full rounded-xl border border-dashed border-border-strong px-3 py-3 text-left text-[13px] text-text-3 transition-colors duration-150 hover:border-signal hover:text-signal">
             Create your first folder
           </button>
         )}
@@ -150,7 +147,7 @@ function NavItem({ href, active, icon, label }: { href: string; active: boolean;
         active ? "bg-surface-2 font-semibold text-text" : "text-text-2 hover:bg-surface-2/70 hover:text-text"
       }`}
     >
-      <span className={active ? "text-accent" : ""}>{icon}</span>
+      <span className={active ? "text-signal" : ""}>{icon}</span>
       {label}
     </Link>
   );

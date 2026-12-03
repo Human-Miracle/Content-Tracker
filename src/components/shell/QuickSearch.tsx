@@ -134,7 +134,7 @@ export function QuickSearch({ onClose }: { onClose: () => void }) {
             spellCheck={false}
             className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none! placeholder:text-text-3"
           />
-          <button type="button" onClick={onClose} className="h-11 rounded-full px-3 text-[14px] font-medium text-accent sm:hidden">Cancel</button>
+          <button type="button" onClick={onClose} className="h-11 rounded-full px-3 text-[14px] font-medium text-signal sm:hidden">Cancel</button>
           <kbd className="mr-2 hidden rounded-md border border-border px-1.5 py-1 text-[10px] font-medium leading-none text-text-3 sm:block">esc</kbd>
         </div>
 

@@ -53,7 +53,7 @@ export function LibraryView() {
           <div className={GRID}>
             {folders?.map((f) => <FolderCard key={f.id} folder={f} />)}
             {adding ? (
-              <div className="rise flex min-h-[112px] flex-col justify-center gap-2 rounded-[20px] border border-accent/50 bg-surface p-3.5">
+              <div className="rise flex min-h-[112px] flex-col justify-center gap-2 rounded-[20px] border border-signal/50 bg-surface p-3.5">
                 <InlineInput
                   ariaLabel="Folder name"
                   placeholder="🎬 Folder name"

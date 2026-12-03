@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { IconClose } from "@/components/shell/icons";
+import { Mark } from "@/components/shell/Mark";
 
 const DISMISS_KEY = "ct-install-dismissed";
 /** A beat after first paint, so the prompt never competes with the page arriving. */
@@ -112,11 +113,7 @@ export function InstallPrompt() {
       aria-label={title}
     >
       <div className="sheet-up pointer-events-auto flex w-full max-w-[440px] items-center gap-3 rounded-[20px] border border-border bg-surface p-3 pl-3.5 shadow-[var(--shadow-lg)] backdrop-blur-xl">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent text-on-accent">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-            <path d="M6 8h12M6 12h8M6 16h10" />
-          </svg>
-        </span>
+        <Mark className="h-10 w-10 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold tracking-[-0.01em] text-text">{title}</p>
           <p className="text-[12px] leading-[1.35] text-text-3">{body}</p>

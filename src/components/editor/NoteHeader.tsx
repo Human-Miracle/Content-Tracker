@@ -171,13 +171,13 @@ export function NoteHeader({
           <button type="button" className={row} onClick={() => move(null)}>
             <span className="text-text-2"><IconInbox className="h-4 w-4" /></span>
             <span className="flex-1">Unfiled</span>
-            {!note.folderId && <IconCheck className="h-4 w-4 text-accent" />}
+            {!note.folderId && <IconCheck className="h-4 w-4 text-signal" />}
           </button>
           {folders?.map((f) => (
             <button key={f.id} type="button" className={`${row} ${accentClass(accentOf(f))}`} onClick={() => move(f.id)}>
               <span className="text-[var(--c)]"><FolderMark folder={f} /></span>
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              {note.folderId === f.id && <IconCheck className="h-4 w-4 text-accent" />}
+              {note.folderId === f.id && <IconCheck className="h-4 w-4 text-signal" />}
             </button>
           ))}
           <div className="mt-1 border-t border-border pt-1">
@@ -243,7 +243,7 @@ export function NoteHeader({
                     aria-pressed={on}
                     onClick={() => togglePlatform(p.key)}
                     className={`flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors duration-150 sm:h-9 ${
-                      on ? "border-transparent bg-accent-soft text-accent" : "border-border text-text-2 hover:border-text-3 hover:text-text"
+                      on ? "border-transparent bg-signal-soft text-signal" : "border-border text-text-2 hover:border-text-3 hover:text-text"
                     }`}
                   >
                     <span className="text-[11px] font-semibold">{p.short}</span>

@@ -24,14 +24,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Single tag on purpose: the bootstrap script rewrites it to match the resolved theme,
   // which a media-split pair could not do once the user pins light or dark.
-  themeColor: "#f7f6f3",
+  themeColor: "#f6f5f1",
 };
 
 /** Runs before first paint so the app never flashes the wrong theme. */
 const THEME_BOOTSTRAP = `(function(){try{var p=localStorage.getItem("ct-theme");
 var d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
 var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.style.colorScheme=d?"dark":"light";
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0b0b0c":"#f7f6f3");}catch(e){}})()`;
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0b0b0c":"#f6f5f1");}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

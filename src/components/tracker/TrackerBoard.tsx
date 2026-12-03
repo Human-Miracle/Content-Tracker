@@ -70,7 +70,7 @@ export function TrackerBoard() {
         <div className="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
           <div className="rounded-[20px] border border-border bg-surface p-8 text-center text-[14px] text-text-2">
             Couldn&apos;t load the tracker.{" "}
-            <button className="font-medium text-accent hover:underline" onClick={() => mutate()}>
+            <button className="font-medium text-signal hover:underline" onClick={() => mutate()}>
               Retry
             </button>
           </div>

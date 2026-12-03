@@ -22,11 +22,20 @@ Tailwind classes map to the CSS variables:
 | Page / card / raised / pressed | `bg-bg` `bg-surface` `bg-surface-2` `bg-surface-3` |
 | Hairlines | `border-border`, `border-border-strong` |
 | Text: primary / secondary / muted | `text-text` `text-text-2` `text-text-3` |
-| Brand | `bg-accent` `text-accent` `bg-accent-soft` `text-on-accent` `hover:bg-accent-hover` |
+| Primary action (ink on paper, paper on black) | `bg-accent` `text-on-accent` `hover:bg-accent-hover` |
+| The one colour — links, active tab, anything live | `text-signal` `bg-signal-soft` `border-signal` `hover:text-signal-hover` |
 | State | `text-done` `bg-done-soft` `text-warn` `text-danger` |
 | Shadows | `shadow-[var(--shadow-sm)]` `-md` `-lg` |
 
 ### Folder colour
+
+The palette is ink plus one signal colour: solid actions are near-black on paper and
+near-white on black, and the warm orange from the logo is reserved for links, the active
+tab and live state. Never use `bg-accent` as a tint or `text-signal` as body copy.
+
+Every text/background pair in the shipped UI clears WCAG AA (4.5:1) in both themes, and
+each folder family's solid colour clears AA on its own tint and on white. Keep it that way:
+check any colour you change against the surfaces it actually lands on.
 
 `src/lib/accent.ts` assigns each folder one of eight families (stable from its id, or the
 `folder.color` the user picked). Put `accentClass(accentOf(folder))` on a wrapper, then use

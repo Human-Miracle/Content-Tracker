@@ -52,7 +52,7 @@ export function InlineInput({
       maxLength={90}
       enterKeyHint="done"
       autoComplete="off"
-      className={`w-full rounded-lg border border-accent/60 bg-surface px-2.5 text-text outline-none! placeholder:text-text-3 ${className}`}
+      className={`w-full rounded-lg border border-signal/60 bg-surface px-2.5 text-text outline-none! placeholder:text-text-3 ${className}`}
     />
   );
 }

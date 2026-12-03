@@ -42,7 +42,7 @@ export function DashedTile({
     <button
       type="button"
       onClick={onClick}
-      className={`group flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-border-strong bg-transparent px-4 text-text-3 transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent ${className}`}
+      className={`group flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-border-strong bg-transparent px-4 text-text-3 transition-colors duration-200 hover:border-signal hover:bg-signal-soft hover:text-signal ${className}`}
     >
       {icon && (
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-text-2 transition-colors duration-200 group-hover:bg-accent group-hover:text-on-accent">

@@ -9,7 +9,9 @@ import { stepLabel, useStepToggle } from "./useStepToggle";
  * the card's platform list. One tap toggles — optimistically, with rollback — and the tap
  * never reaches the card underneath, so it never opens the note.
  *
- * Marks are the same size done or not, so ticking moves nothing.
+ * Marks are the same size done or not, so ticking moves nothing. The visible chip is 28px
+ * but its hit area is 36; the row gap matches that growth exactly, so neighbouring targets
+ * sit edge to edge instead of overlapping each other.
  */
 export function StepChips({ note, className = "" }: { note: NoteSummary; className?: string }) {
   const { isDone, toggle, failed } = useStepToggle(note.id);
@@ -31,7 +33,7 @@ export function StepChips({ note, className = "" }: { note: NoteSummary; classNa
           e.stopPropagation();
           void toggle(s);
         }}
-        className="relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full pr-2 pl-1 transition-colors duration-150 before:absolute before:-inset-x-0.5 before:-inset-y-1.5 before:content-[''] hover:bg-surface-2"
+        className="relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full pr-2 pl-1 transition-colors duration-150 before:absolute before:-inset-x-0.5 before:-inset-y-1 before:content-[''] hover:bg-surface-2"
       >
         <StatusGlyph state={done ? "done" : "empty"} size={16} />
         <span
@@ -47,7 +49,7 @@ export function StepChips({ note, className = "" }: { note: NoteSummary; classNa
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${className}`}
+      className={`flex flex-wrap items-center gap-x-1 gap-y-2 ${className}`}
       onClick={(e) => e.stopPropagation()}
       role="group"
       aria-label="Steps"

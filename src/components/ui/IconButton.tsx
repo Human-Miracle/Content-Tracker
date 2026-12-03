@@ -55,7 +55,7 @@ export function TextButton({
   return (
     <button
       type="button"
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-accent transition-colors duration-150 hover:bg-accent-soft ${className}`}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-signal transition-colors duration-150 hover:bg-signal-soft ${className}`}
       {...rest}
     >
       {children}

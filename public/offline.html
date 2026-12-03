@@ -4,23 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
   <title>Offline · Content Tracker</title>
   <style>
     :root {
-      --bg: #faf9f7; --surface: #ffffff; --border: #e8e5df;
-      --text: #1c1b19; --text-2: #6b6760; --accent: #5b4bdb; --on-accent: #ffffff;
+      --bg: #f6f5f1; --surface: #ffffff; --border: #e4e1d9;
+      --text: #151413; --text-2: #5f5a54; --accent: #17161a; --on-accent: #ffffff;
+      --signal: #a8541e;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #131211; --surface: #1b1a18; --border: #2c2a27;
-        --text: #efede8; --text-2: #a39e94; --accent: #9a8cff; --on-accent: #131211;
+        --bg: #0b0b0c; --surface: #141415; --border: #272729;
+        --text: #f3f1ee; --text-2: #a7a29c; --accent: #f3f1ee; --on-accent: #121213;
+        --signal: #ef8f58;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #131211; --surface: #1b1a18; --border: #2c2a27;
-      --text: #efede8; --text-2: #a39e94; --accent: #9a8cff; --on-accent: #131211;
+        --bg: #0b0b0c; --surface: #141415; --border: #272729;
+      --text: #f3f1ee; --text-2: #a7a29c; --accent: #f3f1ee; --on-accent: #121213;
+      --signal: #ef8f58;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
@@ -37,25 +40,33 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 32px 24px;
     }
-    .mark { width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 20px; display: block; }
+    .mark { width: 48px; height: 48px; margin: 0 auto 20px; display: block; }
     h1 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
     p { font-size: 15px; line-height: 1.5; color: var(--text-2); margin: 0 0 24px; }
     button {
       min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0;
       background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer;
     }
-    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   </style>
 </head>
 <body>
   <main>
-    <svg class="mark" viewBox="0 0 512 512" aria-hidden="true">
-      <rect width="512" height="512" rx="112" fill="#5b4bdb"/>
-      <g transform="translate(256 256) scale(0.9) translate(-256 -256)">
-        <path d="M256 136 C312 136 344 186 344 252 L344 300 L256 392 L168 300 L168 252 C168 186 200 136 256 136 Z" fill="#ffffff"/>
-        <rect x="251" y="262" width="10" height="112" rx="5" fill="#5b4bdb"/>
-        <circle cx="256" cy="232" r="18" fill="#5b4bdb"/>
-      </g>
+    <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="curl" x1="13.5" y1="2" x2="21" y2="10.5" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ff2f16"/><stop offset=".5" stop-color="#ff8400"/><stop offset="1" stop-color="#ffc83c"/>
+        </linearGradient>
+        <linearGradient id="sheet" x1="4" y1="3" x2="18" y2="21" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffffff"/><stop offset="1" stop-color="#ece7f6"/>
+        </linearGradient>
+      </defs>
+      <path d="M12.9 1.8A8.3 8.3 0 0 0 21.8 10.1V6.2A4.4 4.4 0 0 0 17.4 1.8Z" fill="#cbc1e6"/>
+      <path d="M13.0 2.1A8.0 8.0 0 0 0 21.4 10.2V6.1A4.0 4.0 0 0 0 17.4 2.1Z" fill="#f49ab4"/>
+      <path d="M6.2 2.4h6.6A8.0 8.0 0 0 0 20.8 10.4v7.4a3.0 3.0 0 0 1-3.0 3.0H6.2a3.0 3.0 0 0 1-3.0-3.0V5.4a3.0 3.0 0 0 1 3.0-3.0Z" fill="url(#sheet)" stroke="#ff9412" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12.8 2.4A8.0 8.0 0 0 0 20.8 10.4V5.9a3.5 3.5 0 0 0-3.5-3.5Z" fill="url(#curl)"/>
+      <circle cx="9.1" cy="15.6" r="1.45" fill="#f31c10"/>
+      <circle cx="14.4" cy="15.6" r="1.45" fill="#f31c10"/>
     </svg>
     <h1>You're offline</h1>
     <p>Your notes sync when you're back.</p>

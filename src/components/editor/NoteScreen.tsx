@@ -35,7 +35,7 @@ export function NoteScreen() {
           icon={<IconNote />}
           title="This note isn't here"
           body="It may have been deleted, or the link is wrong."
-          action={<Link href="/" className="text-sm font-medium text-accent">Back to Library</Link>}
+          action={<Link href="/" className="text-sm font-medium text-signal">Back to Library</Link>}
         />
       </div>
     );
@@ -141,6 +141,9 @@ function NoteEditor({ note }: { note: Note }) {
       <NoteHeader note={note} status={status} detailsOpen={detailsOpen} setDetailsOpen={setDetailsOpen} onDelete={onDelete} />
 
       <div className="mx-auto w-full max-w-[744px] flex-1 px-5 sm:px-8">
+        {/* The visible title is an editable field, so the page's heading is announced here. */}
+        <h1 className="sr-only">{title.trim() || "Untitled note"}</h1>
+
         {/* Reserved height: the panel's collapsed header is fixed, so nothing below it moves. */}
         <div className="min-h-12 pt-1 sm:pt-3">
           <TrackerPanel note={note} onPickPlatforms={() => { window.scrollTo({ top: 0 }); setDetailsOpen(true); }} />

@@ -6,7 +6,7 @@ type Size = "sm" | "md";
 
 const tones: Record<Tone, string> = {
   neutral: "border-border bg-surface-2 text-text-2",
-  accent: "border-transparent bg-accent-soft text-accent",
+  accent: "border-transparent bg-signal-soft text-signal",
   done: "border-transparent bg-done-soft text-done",
   // Uses the surrounding accent-* family.
   tint: "border-[var(--c-edge)] bg-[var(--c-tint)] text-[var(--c)]",

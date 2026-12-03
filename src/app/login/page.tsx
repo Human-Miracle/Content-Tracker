@@ -70,7 +70,7 @@ export default function LoginPage() {
           <h1 className="mt-6 text-center text-[34px] font-bold leading-[1.05] tracking-[-0.03em] md:mt-12 md:text-left md:text-[52px]">
             Write it. Shoot it.
             <br />
-            <span className="font-serif font-normal italic text-accent">Post it.</span>
+            <span className="font-serif font-normal italic text-signal">Post it.</span>
           </h1>
         </div>
         <p className="hidden text-[13px] text-text-3 md:block">Scripts and posts, tracked from first draft to published.</p>
@@ -102,11 +102,12 @@ export default function LoginPage() {
               enterKeyHint="go"
               value={passcode}
               onChange={(e) => { setPasscode(e.target.value); if (error) setError(null); }}
+              aria-label="Passcode"
               placeholder="Passcode"
               disabled={busy}
               aria-invalid={!!error}
               aria-describedby="login-error"
-              className={`h-14 w-full rounded-2xl border bg-surface pl-11 pr-4 text-[16px] text-text outline-none! transition-colors duration-150 placeholder:text-text-3 focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:opacity-70 ${error ? "border-danger focus:ring-danger/15" : "border-border"}`}
+              className={`h-14 w-full rounded-2xl border bg-surface pl-11 pr-4 text-[16px] text-text outline-none! transition-colors duration-150 placeholder:text-text-3 focus:border-signal focus:ring-4 focus:ring-signal/20 disabled:opacity-70 ${error ? "border-danger focus:ring-danger/20" : "border-border"}`}
             />
           </div>
           {/* Always rendered at fixed height so the error never moves the button. */}

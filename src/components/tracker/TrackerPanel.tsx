@@ -142,7 +142,7 @@ function EmptyPlatforms({ onPickPlatforms }: { onPickPlatforms?: () => void }) {
     <button
       type="button"
       onClick={onPickPlatforms}
-      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border px-3 text-[13px] font-medium text-text-2 transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-accent sm:w-auto sm:px-4"
+      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border px-3 text-[13px] font-medium text-text-2 transition-colors duration-150 hover:border-signal hover:bg-signal-soft hover:text-signal sm:w-auto sm:px-4"
     >
       <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
         <path d="M7 2.5v9M2.5 7h9" />

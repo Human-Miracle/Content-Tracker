@@ -57,4 +57,4 @@ export function SectionHead({ title, action }: { title: string; action?: React.R
 }
 
 export const textBtn =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-accent transition-colors duration-150 hover:bg-accent-soft";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-signal transition-colors duration-150 hover:bg-signal-soft";
