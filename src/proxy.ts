@@ -1,7 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, verifySessionToken } from "@/lib/auth";
 
-const PUBLIC = ["/login", "/api/auth/login", "/manifest.webmanifest", "/sw.js", "/offline.html"];
+const PUBLIC = [
+  "/login",
+  "/api/auth/login",
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/offline.html",
+  // App Router icon conventions. A browser fetches these to draw the tab and the
+  // install dialog, sometimes without the session cookie — gating them serves HTML.
+  "/icon.svg",
+  "/apple-icon.png",
+];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

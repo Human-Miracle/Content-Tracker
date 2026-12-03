@@ -6,7 +6,7 @@
  * - login page and any redirect to /login are never written to the cache.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `ct-shell-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [

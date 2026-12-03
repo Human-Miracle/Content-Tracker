@@ -12,10 +12,6 @@ export const metadata: Metadata = {
     title: "Tracker",
     statusBarStyle: "default",
   },
-  icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" }],
-  },
 };
 
 export const viewport: Viewport = {

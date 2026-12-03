@@ -21,7 +21,11 @@ function isStandalone(): boolean {
 
 function isIOSSafari(): boolean {
   const ua = navigator.userAgent;
-  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  // An iPad on iPadOS 13+ reports a desktop Macintosh UA, so the iPad token alone misses it.
+  // A Mac that reports touch points is one: real Macs report 0.
+  const platform = (navigator as Navigator & { platform?: string }).platform ?? ua;
+  const isIPadOS = /Mac/i.test(platform) && navigator.maxTouchPoints > 1;
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || isIPadOS;
   // Chrome, Firefox and Edge on iOS carry their own tokens; only Safari should see the hint.
   const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
   return isIOS && !isOtherBrowser;
