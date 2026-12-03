@@ -51,7 +51,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
         {/* 96px = pill (64) + its 12px lift + 20px of air, so the last row never hides behind it. */}
         <main className={`min-w-0 flex-1 ${inEditor ? "" : "pb-[calc(96px+var(--safe-b))] md:pb-0"}`}>
-          {!inEditor && <div className="px-4 pt-3 empty:hidden md:hidden"><InstallPrompt /></div>}
           {children}
         </main>
       </div>
@@ -63,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onNew={() => newNote(currentFolder)}
         />
       )}
+      {!inEditor && <InstallPrompt />}
       {searchOpen && <QuickSearch onClose={() => setSearchOpen(false)} />}
       {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
     </ShellContext.Provider>

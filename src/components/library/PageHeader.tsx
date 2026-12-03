@@ -23,8 +23,9 @@ export function PageHeader(props: {
   const { title, back, actions, sub } = props;
   return (
     <header className="pt-[var(--safe-t)]">
+      {/* Shown at every width: on a desktop the sidebar is a shortcut, not a way back. */}
       {back && (
-        <div className="-ml-2 flex h-11 items-center md:hidden">
+        <div className="-ml-2 flex h-11 items-center">
           <Link
             href={back.href}
             className="inline-flex h-11 items-center gap-0.5 rounded-full pr-3 pl-1.5 text-[14px] font-medium text-text-2 transition-colors duration-150 hover:text-text"
@@ -34,7 +35,7 @@ export function PageHeader(props: {
           </Link>
         </div>
       )}
-      <div className={`flex items-start gap-2 ${back ? "pt-1 md:pt-8" : "pt-7 md:pt-10"}`}>
+      <div className={`flex items-start gap-2 ${back ? "pt-1 md:pt-2" : "pt-7 md:pt-10"}`}>
         <div className="min-w-0 flex-1">
           <h1 className="min-w-0 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[34px]">{title}</h1>
           {sub !== undefined && <div className="mt-2 min-h-[18px] text-[13px] leading-[18px] text-text-2">{sub}</div>}

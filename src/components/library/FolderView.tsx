@@ -99,7 +99,7 @@ export function FolderView() {
     : { done: 0, total: 0 };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 sm:pt-6">
       <TintHeader accent={accentClass(accent)}>
         <PageHeader
           back={{ href: "/", label: "Library" }}
@@ -174,7 +174,7 @@ export function UnfiledView() {
   const accent = accentClass("slate");
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 sm:pt-6">
       <TintHeader accent={accent}>
         <PageHeader
           back={{ href: "/", label: "Library" }}
