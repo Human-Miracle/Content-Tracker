@@ -9,6 +9,7 @@ import { Bone } from "@/components/library/Skeletons";
 import { createFolderFromInput, lockApp } from "./actions";
 import { useShell } from "./ShellContext";
 import { Mark } from "./Mark";
+import { PoweredBy } from "./PoweredBy";
 import { ThemeControl } from "./ThemeControl";
 import { IconCompose, IconInbox, IconLibrary, IconLock, IconPlus, IconSearch, IconTracker } from "./icons";
 
@@ -133,6 +134,7 @@ export function Sidebar() {
           <IconLock className="h-4 w-4" />
           Lock
         </button>
+        <PoweredBy className="pb-1 pt-1.5" />
       </div>
     </nav>
   );

@@ -8,6 +8,7 @@ import { useNewNote } from "./actions";
 import { QuickSearch } from "./QuickSearch";
 import { SettingsSheet } from "./SettingsSheet";
 import { ShellContext, type ShellApi } from "./ShellContext";
+import { PoweredBy } from "./PoweredBy";
 import { Sidebar } from "./Sidebar";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { IconCompose, IconLibrary, IconSearch, IconSliders, IconTracker } from "./icons";
@@ -52,6 +53,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* 96px = pill (64) + its 12px lift + 20px of air, so the last row never hides behind it. */}
         <main className={`min-w-0 flex-1 ${inEditor ? "" : "pb-[calc(96px+var(--safe-b))] md:pb-0"}`}>
           {children}
+          {/* Desktop carries this in the sidebar footer; on a phone it rides under the content. */}
+          <PoweredBy className="px-4 pb-8 pt-10 md:hidden" />
         </main>
       </div>
       {!inEditor && (

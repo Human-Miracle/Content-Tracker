@@ -10,19 +10,19 @@
   <style>
     :root {
       --bg: #faf8f3; --surface: #ffffff; --border: #e8e3d8;
-      --text: #1f1e1c; --text-2: #5c5852; --accent: #f7dcc9; --on-accent: #1f1e1c;
+      --text: #1f1e1c; --text-2: #5c5852; --text-3: #6e6860; --accent: #f7dcc9; --on-accent: #1f1e1c;
       --signal: #965635;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #0e0e10; --surface: #17171a; --border: #2a2a2f;
-        --text: #f2f0ec; --text-2: #a9a49e; --accent: #ebb598; --on-accent: #231811;
+        --text: #f2f0ec; --text-2: #a9a49e; --text-3: #928e89; --accent: #ebb598; --on-accent: #231811;
         --signal: #ebb598;
       }
     }
     :root[data-theme="dark"] {
         --bg: #0e0e10; --surface: #17171a; --border: #2a2a2f;
-      --text: #f2f0ec; --text-2: #a9a49e; --accent: #ebb598; --on-accent: #231811;
+      --text: #f2f0ec; --text-2: #a9a49e; --text-3: #928e89; --accent: #ebb598; --on-accent: #231811;
       --signal: #ebb598;
     }
     * { box-sizing: border-box; }
@@ -48,6 +48,8 @@
       background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 500; cursor: pointer;
     }
     button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .by { font-size: 11px; line-height: 1; letter-spacing: .02em; color: var(--text-3); margin: 28px 0 0; }
+    .by b { font-weight: 600; color: var(--text-2); }
   </style>
 </head>
 <body>
@@ -71,6 +73,7 @@
     <h1>You're offline</h1>
     <p>Your notes sync when you're back.</p>
     <button type="button" onclick="location.reload()">Try again</button>
+    <p class="by">Powered by <b>Pursion</b></p>
   </main>
 </body>
 </html>
