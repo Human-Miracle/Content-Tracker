@@ -1,6 +1,7 @@
 // API CONTRACT — shared by server routes and client UI. Do not change shapes without telling the orchestrator.
 import { z } from "zod";
 import { PLATFORM_KEYS, type PlatformKey, type StepKey, type NoteType } from "./platforms";
+import { ACCENT_KEYS, type AccentKey } from "./accent";
 
 export type StepState = { key: StepKey; done: boolean; doneAt: string | null };
 
@@ -23,6 +24,8 @@ export type Folder = {
   id: string;
   name: string;
   emoji: string | null;
+  /** null = colour derived from the id. See accentOf(). */
+  color: AccentKey | null;
   noteCount: number;
   /** Roll-up per step key across notes in the folder: e.g. { shot: {total:7, done:5}, posted_instagram: {...} } */
   rollup: Record<string, FolderProgress>;
@@ -30,8 +33,8 @@ export type Folder = {
 };
 
 // ---- Request schemas ----
-export const createFolderSchema = z.object({ name: z.string().min(1).max(80), emoji: z.string().max(8).nullish() });
-export const updateFolderSchema = z.object({ name: z.string().min(1).max(80).optional(), emoji: z.string().max(8).nullish(), position: z.number().int().optional() });
+export const createFolderSchema = z.object({ name: z.string().min(1).max(80), emoji: z.string().max(8).nullish(), color: z.enum(ACCENT_KEYS).nullish() });
+export const updateFolderSchema = z.object({ name: z.string().min(1).max(80).optional(), emoji: z.string().max(8).nullish(), color: z.enum(ACCENT_KEYS).nullish(), position: z.number().int().optional() });
 
 export const createNoteSchema = z.object({
   folderId: z.string().nullish(),

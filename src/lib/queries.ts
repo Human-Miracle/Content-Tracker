@@ -3,6 +3,7 @@ import { and, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzl
 import { db, folders, notes, noteSteps } from "@/db";
 import { stepsFor, type PlatformKey, type StepKey, type NoteType } from "@/lib/platforms";
 import type { Folder, Note, NoteSummary, StepState } from "@/lib/api-types";
+import { isAccentKey } from "@/lib/accent";
 
 type NoteRow = typeof notes.$inferSelect;
 type StepRow = typeof noteSteps.$inferSelect;
@@ -147,6 +148,7 @@ async function buildFolders(rows: FolderRow[]): Promise<Folder[]> {
     id: r.id,
     name: r.name,
     emoji: r.emoji,
+    color: isAccentKey(r.color) ? r.color : null,
     noteCount: agg.get(r.id)!.count,
     rollup: agg.get(r.id)!.rollup,
     updatedAt: r.updatedAt.toISOString(),
@@ -162,17 +164,18 @@ export async function getFolder(id: string): Promise<Folder | null> {
   return f ? (await buildFolders([f]))[0] : null;
 }
 
-export async function createFolder(input: { name: string; emoji?: string | null }): Promise<Folder> {
+export async function createFolder(input: { name: string; emoji?: string | null; color?: string | null }): Promise<Folder> {
   const id = nanoid();
   const [{ max }] = await db.select({ max: sql<number | null>`max(${folders.position})` }).from(folders);
-  await db.insert(folders).values({ id, name: input.name, emoji: input.emoji ?? null, position: (max ?? -1) + 1 });
+  await db.insert(folders).values({ id, name: input.name, emoji: input.emoji ?? null, color: input.color ?? null, position: (max ?? -1) + 1 });
   return (await getFolder(id))!;
 }
 
-export async function updateFolder(id: string, p: { name?: string; emoji?: string | null; position?: number }): Promise<Folder | null> {
+export async function updateFolder(id: string, p: { name?: string; emoji?: string | null; color?: string | null; position?: number }): Promise<Folder | null> {
   const set: Partial<typeof folders.$inferInsert> = { updatedAt: new Date() };
   if (p.name !== undefined) set.name = p.name;
   if (p.emoji !== undefined) set.emoji = p.emoji;
+  if (p.color !== undefined) set.color = p.color;
   if (p.position !== undefined) set.position = p.position;
   const r = await db.update(folders).set(set).where(eq(folders.id, id)).returning({ id: folders.id });
   return r.length ? getFolder(id) : null;

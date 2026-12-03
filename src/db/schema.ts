@@ -4,6 +4,8 @@ export const folders = pgTable("folders", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   emoji: text("emoji"),
+  // Accent key from lib/accent.ts; null means "derive one from the id".
+  color: text("color"),
   position: integer("position").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
