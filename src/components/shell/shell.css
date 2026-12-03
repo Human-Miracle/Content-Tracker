@@ -1,7 +1,13 @@
 /* Shell-level motion. Kept here (not globals.css) because the shell owns it. */
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { from { transform: translateY(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-up { animation: sheet-up 260ms var(--ease) both; }
+.sheet-down { animation: sheet-down 220ms var(--ease) both; }
+@media (min-width: 640px) {
+  .sheet-up, .sheet-down { animation: pop 180ms var(--ease) both; }
 }
+.qs-mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; }
+.scrim { background: color-mix(in srgb, var(--text) 30%, transparent); }
+:root[data-theme="dark"] .scrim { background: color-mix(in srgb, var(--bg) 75%, transparent); }

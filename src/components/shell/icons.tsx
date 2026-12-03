@@ -25,3 +25,8 @@ export const IconTrash = (p: P) => <S {...p}><path d="M5 7h14M10 7V5h4v2M7 7l1 1
 export const IconPencil = (p: P) => <S {...p}><path d="M5 19h3.5L18 9.5a2.5 2.5 0 0 0-3.5-3.5L5 15.5z" /></S>;
 export const IconLock = (p: P) => <S {...p}><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></S>;
 export const IconClose = (p: P) => <S {...p}><path d="M6 6l12 12M18 6L6 18" /></S>;
+export const IconSun = (p: P) => <S {...p}><circle cx="12" cy="12" r="3.8" /><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" /></S>;
+export const IconMoon = (p: P) => <S {...p}><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z" /></S>;
+export const IconMonitor = (p: P) => <S {...p}><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></S>;
+export const IconSliders = (p: P) => <S {...p}><path d="M5 7h8M17 7h2M5 17h2M11 17h8" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></S>;
+export const IconReturn = (p: P) => <S {...p}><path d="M19 6v6a2 2 0 0 1-2 2H6" /><path d="M10 9.5L5.5 14l4.5 4.5" /></S>;

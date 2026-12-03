@@ -30,7 +30,7 @@ export function NoteScreen() {
 
   if (error && !note) {
     return (
-      <div className="mx-auto w-full max-w-[680px] px-5 pt-[calc(var(--safe-t)+64px)]">
+      <div className="mx-auto w-full max-w-[744px] px-5 pt-[calc(var(--safe-t)+64px)]">
         <EmptyState
           icon={<IconNote />}
           title="This note isn't here"
@@ -74,7 +74,7 @@ function NoteEditor({ note }: { note: Note }) {
         link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
       }),
       Placeholder.configure({
-        placeholder: note.type === "script" ? "Start with the hook…" : "Write your post…",
+        placeholder: note.type === "script" ? "Open with the line that makes them stay…" : "What do you want to say?",
       }),
       CharacterCount,
     ],
@@ -88,6 +88,9 @@ function NoteEditor({ note }: { note: Note }) {
         spellcheck: "true",
         autocapitalize: "sentences",
       },
+      // Keep the caret clear of the sticky header, footer and on-screen keyboard.
+      scrollThreshold: { top: 80, bottom: 140, left: 0, right: 0 },
+      scrollMargin: { top: 80, bottom: 140, left: 0, right: 0 },
       handleKeyDown: (view, e) => {
         // Arrow up from the very start of the body returns to the title.
         if (e.key === "ArrowUp" && view.state.selection.empty && view.state.selection.from <= 1) {
@@ -137,8 +140,9 @@ function NoteEditor({ note }: { note: Note }) {
     <div className="flex min-h-dvh flex-col">
       <NoteHeader note={note} status={status} detailsOpen={detailsOpen} setDetailsOpen={setDetailsOpen} onDelete={onDelete} />
 
-      <div className="mx-auto w-full max-w-[680px] flex-1 px-5 sm:px-8 md:px-0">
-        <div className="pt-2 md:pt-6">
+      <div className="mx-auto w-full max-w-[744px] flex-1 px-5 sm:px-8">
+        {/* Reserved height: the panel's collapsed header is fixed, so nothing below it moves. */}
+        <div className="min-h-12 pt-1 sm:pt-3">
           <TrackerPanel note={note} onPickPlatforms={() => { window.scrollTo({ top: 0 }); setDetailsOpen(true); }} />
         </div>
 
@@ -166,11 +170,11 @@ function NoteEditor({ note }: { note: Note }) {
           aria-label="Title"
           maxLength={200}
           enterKeyHint="next"
-          className="note-title mt-7 block w-full bg-transparent font-serif text-[30px] font-semibold leading-[1.2] tracking-[-0.01em] text-text outline-none placeholder:text-text-3 sm:text-[36px]"
+          className="note-title mt-8 block w-full bg-transparent font-serif text-[32px] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ed-ink)] outline-none sm:mt-10 sm:text-[42px]"
         />
 
         <div
-          className="mt-4 cursor-text pb-[40vh] font-serif text-[18.5px] leading-[1.75] text-text sm:text-[19.5px]"
+          className="mt-5 cursor-text pb-[50dvh] font-serif text-[18.5px] leading-[1.8] sm:mt-6 sm:text-[19.5px]"
           onClick={(e) => {
             // Clicking the empty space below the text focuses the end of the doc.
             if (e.target === e.currentTarget) editor?.commands.focus("end");
@@ -193,15 +197,15 @@ function Stats({ editor, type }: { editor: Editor; type: Note["type"] }) {
   });
   const secs = Math.round((words / WPM) * 60);
   const read = secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  // Left figure grows rightwards, right figure grows leftwards: neither nudges the other as you type.
   return (
-    <footer className="pointer-events-none sticky bottom-0 z-20 bg-gradient-to-t from-bg via-bg/90 to-transparent pb-[calc(var(--safe-b)+10px)] pt-6">
-      <p className="mx-auto max-w-[680px] px-5 text-xs tabular-nums text-text-3 sm:px-8 md:px-0">
-        {words.toLocaleString()} {words === 1 ? "word" : "words"}
-        <span className="mx-1.5">·</span>
+    <footer className="pointer-events-none sticky bottom-0 z-20 bg-gradient-to-t from-bg via-bg/90 to-transparent pb-[calc(var(--safe-b)+8px)] pt-7">
+      <p className="mx-auto flex h-5 max-w-[744px] items-baseline justify-between px-5 text-[12px] tabular-nums text-text-3 sm:px-8">
+        <span>{words.toLocaleString()} {words === 1 ? "word" : "words"}</span>
         {type === "script" ? (
           <span title={`At ~${WPM} words per minute`}>~{read} read aloud</span>
         ) : (
-          <span>{chars.toLocaleString()} characters</span>
+          <span>{chars.toLocaleString()} {chars === 1 ? "character" : "characters"}</span>
         )}
       </p>
     </footer>
@@ -221,10 +225,10 @@ function BodySkeleton() {
 export function NoteScreenSkeleton() {
   return (
     <div className="flex min-h-dvh flex-col" aria-busy="true" aria-label="Loading note">
-      <div className="h-[calc(48px+var(--safe-t))]" />
-      <div className="mx-auto w-full max-w-[680px] px-5 sm:px-8 md:px-0">
-        <div className="pt-2 md:pt-6"><Bone className="h-11 w-full rounded-xl" /></div>
-        <Bone className="mt-8 h-9 w-2/3" />
+      <div className="h-[calc(56px+var(--safe-t))]" />
+      <div className="mx-auto w-full max-w-[744px] px-5 sm:px-8">
+        <div className="min-h-12 pt-1 sm:pt-3"><Bone className="h-12 w-full rounded-2xl" /></div>
+        <Bone className="mt-8 h-9 w-2/3 sm:mt-10 sm:h-11" />
         <div className="mt-6"><BodySkeleton /></div>
       </div>
     </div>

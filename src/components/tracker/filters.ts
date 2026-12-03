@@ -53,3 +53,32 @@ export function groupByFolder(notes: NoteSummary[], folderIds: string[]): { fold
   if (map.has(null)) groups.push({ folderId: null, notes: map.get(null)! });
   return groups;
 }
+
+export type StageStat = { key: "written" | "shot" | "edited" | "posted"; label: string; done: number; total: number };
+
+/** Aggregate pipeline numbers across notes: overall completion plus one row per stage. */
+export function pipelineStats(notes: NoteSummary[]): { done: number; total: number; stages: StageStat[] } {
+  const stages: StageStat[] = [
+    { key: "written", label: "Written", done: 0, total: 0 },
+    { key: "shot", label: "Shot", done: 0, total: 0 },
+    { key: "edited", label: "Edited", done: 0, total: 0 },
+    { key: "posted", label: "Posted", done: 0, total: 0 },
+  ];
+  let done = 0;
+  let total = 0;
+  for (const n of notes) {
+    for (const s of n.steps) {
+      total++;
+      if (s.done) done++;
+      const key = s.key.startsWith("posted_") ? "posted" : s.key;
+      const st = stages.find((x) => x.key === key);
+      if (st) {
+        st.total++;
+        if (s.done) st.done++;
+      }
+    }
+  }
+  return { done, total, stages };
+}
+
+export const noteProgress = (n: NoteSummary) => ({ done: n.steps.filter((s) => s.done).length, total: n.steps.length });

@@ -1,61 +1,59 @@
 "use client";
 import Link from "next/link";
-import { useShell } from "@/components/shell/ShellContext";
-import { IconChevronLeft, IconCompose, IconSearch } from "@/components/shell/icons";
+import { IconChevronLeft } from "@/components/shell/icons";
 
+/** Shared round icon-button look for header actions. Matches IconButton `ghost`/`md`. */
 export const iconBtn =
-  "flex h-11 w-11 items-center justify-center rounded-full text-text-2 transition-colors duration-150 hover:bg-surface-2 hover:text-text active:bg-surface-2";
+  "relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 transition-colors duration-150 hover:bg-surface-2 hover:text-text active:bg-surface-2";
 
-/** Page title row. On phone it also carries back / search / compose since there's no sidebar. */
-export function PageHeader({
-  title,
-  back,
-  actions,
-  newNoteFolderId,
-  sub,
-}: {
+/**
+ * Page title row. Big, confident title; a quiet meta line under it; actions at the right.
+ *
+ * `newNoteFolderId` is kept in the signature for the other screens that pass it — the
+ * shell's floating bar already owns "new note" on a phone, so the header no longer
+ * duplicates it.
+ */
+export function PageHeader(props: {
   title: React.ReactNode;
   back?: { href: string; label: string };
   actions?: React.ReactNode;
   newNoteFolderId?: string | null;
   sub?: React.ReactNode;
 }) {
-  const { openSearch, newNote } = useShell();
+  const { title, back, actions, sub } = props;
   return (
     <header className="pt-[var(--safe-t)]">
       {back && (
-        <div className="-ml-3 flex h-11 items-center md:hidden">
-          <Link href={back.href} className="flex h-11 items-center gap-0.5 pr-3 pl-1.5 text-[15px] text-accent">
+        <div className="-ml-2 flex h-11 items-center md:hidden">
+          <Link
+            href={back.href}
+            className="inline-flex h-11 items-center gap-0.5 rounded-full pr-3 pl-1.5 text-[14px] font-medium text-text-2 transition-colors duration-150 hover:text-text"
+          >
             <IconChevronLeft className="h-5 w-5" />
             {back.label}
           </Link>
         </div>
       )}
-      <div className={`flex items-center gap-2 ${back ? "pt-1 md:pt-8" : "pt-6 md:pt-8"}`}>
-        <h1 className="min-w-0 flex-1 text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
-        <div className="-mr-2 flex items-center">
-          {actions}
-          <button type="button" onClick={openSearch} aria-label="Search" className={`${iconBtn} md:hidden`}>
-            <IconSearch />
-          </button>
-          <button type="button" onClick={() => newNote(newNoteFolderId)} aria-label="New note" className={`${iconBtn} md:hidden`}>
-            <IconCompose />
-          </button>
+      <div className={`flex items-start gap-2 ${back ? "pt-1 md:pt-8" : "pt-7 md:pt-10"}`}>
+        <div className="min-w-0 flex-1">
+          <h1 className="min-w-0 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[34px]">{title}</h1>
+          {sub !== undefined && <div className="mt-2 min-h-[18px] text-[13px] leading-[18px] text-text-2">{sub}</div>}
         </div>
+        {actions && <div className="-mr-1.5 flex shrink-0 items-center gap-0.5 pt-0.5">{actions}</div>}
       </div>
-      {sub && <div className="mt-1 text-sm text-text-2">{sub}</div>}
     </header>
   );
 }
 
+/** Sentence-case section heading with an optional action on the right. */
 export function SectionHead({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-2.5 flex h-8 items-center justify-between">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-text-3">{title}</h2>
+    <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text">{title}</h2>
       {action}
     </div>
   );
 }
 
 export const textBtn =
-  "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent-soft";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-accent transition-colors duration-150 hover:bg-accent-soft";

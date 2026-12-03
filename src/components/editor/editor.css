@@ -1,28 +1,95 @@
-/* Body text for the note editor. Plain CSS on design tokens (no typography plugin). */
-.note-body { outline: none; min-height: 40vh; caret-color: var(--accent); word-wrap: break-word; }
-.note-body > * + * { margin-top: 0.9em; }
-.note-body p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder); color: var(--text-3); float: left; height: 0; pointer-events: none;
+/* The writing surface. Paper, ink, nothing else. Plain CSS on design tokens. */
+
+/* Ink and selection per theme. Dark paper wants slightly softened ink so serif doesn't glare. */
+:root { --ed-ink: var(--text); --ed-sel: color-mix(in srgb, var(--accent) 24%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ed-ink: color-mix(in srgb, var(--text) 90%, var(--bg));
+    --ed-sel: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
 }
-.note-body h1, .note-body h2, .note-body h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--text); }
-.note-body h1 { font-size: 1.45em; margin-top: 1.6em; }
-.note-body h2 { font-size: 1.2em; margin-top: 1.5em; }
-.note-body h3 { font-size: 0.82em; margin-top: 1.4em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+:root[data-theme="dark"] {
+  --ed-ink: color-mix(in srgb, var(--text) 90%, var(--bg));
+  --ed-sel: color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.note-body {
+  outline: none; min-height: 40vh; word-wrap: break-word; overflow-wrap: anywhere;
+  color: var(--ed-ink); caret-color: var(--accent);
+  hanging-punctuation: first; text-wrap: pretty; font-kerning: normal;
+}
+.note-body > * + * { margin-top: 0.85em; }
 .note-body > :first-child { margin-top: 0; }
-.note-body ul, .note-body ol { padding-left: 1.3em; }
+.note-body ::selection, .note-title::selection { background: var(--ed-sel); }
+
+/* Placeholder: an invitation, set in italic ink-3 so it never reads as content. */
+.note-body p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); color: var(--text-3); font-style: italic;
+  float: left; height: 0; pointer-events: none;
+}
+.note-title::placeholder { color: var(--text-3); opacity: 1; }
+
+/* Headings: sans, so structure is visibly different from prose. */
+.note-body h1, .note-body h2, .note-body h3 {
+  font-family: var(--font-sans); color: var(--text); text-wrap: balance;
+  font-weight: 700; letter-spacing: -0.02em; line-height: 1.2;
+}
+.note-body h1 { font-size: 1.6em; margin-top: 1.8em; }
+.note-body h2 { font-size: 1.32em; margin-top: 1.7em; }
+.note-body h3 {
+  font-size: 0.74em; margin-top: 1.9em; text-transform: uppercase;
+  letter-spacing: 0.09em; font-weight: 650; color: var(--text-2);
+}
+.note-body h1 + *, .note-body h2 + *, .note-body h3 + * { margin-top: 0.5em; }
+
+/* Lists */
+.note-body ul, .note-body ol { padding-left: 1.4em; }
 .note-body ul { list-style: disc; }
 .note-body ol { list-style: decimal; }
 .note-body li + li { margin-top: 0.3em; }
 .note-body li > p { margin: 0; }
 .note-body li::marker { color: var(--text-3); }
-.note-body blockquote { border-left: 2px solid var(--border); padding-left: 1em; color: var(--text-2); font-style: italic; }
-.note-body strong { font-weight: 650; }
-.note-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-.note-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--surface-2); border-radius: 4px; padding: 0.1em 0.3em; }
-.note-body pre { background: var(--surface-2); border-radius: 10px; padding: 0.9em 1em; overflow-x: auto; font-size: 0.85em; line-height: 1.55; }
+.note-body ol li::marker { font-variant-numeric: tabular-nums; }
+.note-body li > ul, .note-body li > ol { margin-top: 0.3em; }
+
+/* Quote: hairline rule, not a box. */
+.note-body blockquote {
+  border-left: 2px solid var(--border-strong); padding-left: 1.05em; margin-left: 0;
+  color: var(--text-2); font-style: italic;
+}
+.note-body blockquote > * + * { margin-top: 0.6em; }
+
+.note-body strong { font-weight: 700; color: var(--text); }
+.note-body em { font-style: italic; }
+.note-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.note-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; background: var(--surface-2); border-radius: 6px; padding: 0.12em 0.35em; }
+.note-body pre { background: var(--surface-2); border-radius: 12px; padding: 0.9em 1.1em; overflow-x: auto; font-size: 0.82em; line-height: 1.6; }
 .note-body pre code { background: none; padding: 0; }
 .note-body hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-.note-body ::selection { background: var(--accent-soft); }
 
-/* Title textarea: grows with content, no scrollbars. */
-.note-title { field-sizing: content; resize: none; overflow: hidden; }
+/* Title: grows with content, no scrollbars. */
+.note-title { field-sizing: content; resize: none; overflow: hidden; text-wrap: balance; caret-color: var(--accent); }
+
+/* Motion: short, springy, and always optional. */
+@keyframes ed-pop {
+  0% { opacity: 0; transform: translateY(4px) scale(0.94); }
+  60% { opacity: 1; transform: translateY(-1px) scale(1.012); }
+  100% { opacity: 1; transform: none; }
+}
+.ed-bubble { animation: ed-pop 210ms cubic-bezier(0.3, 1.3, 0.5, 1) both; transform-origin: 50% 100%; }
+@keyframes ed-fade { from { opacity: 0; } to { opacity: 1; } }
+.ed-fade { animation: ed-fade 180ms var(--ease) both; }
+@keyframes ed-sheet {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 640px) {
+  @keyframes ed-sheet {
+    from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
+.ed-sheet { animation: ed-sheet 220ms var(--ease) both; }
+@keyframes ed-saved { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.ed-saved { animation: ed-saved 2400ms var(--ease) forwards; }
+@media (prefers-reduced-motion: reduce) { .ed-bubble, .ed-sheet, .ed-fade { animation: none; } }
