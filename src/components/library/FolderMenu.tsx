@@ -9,16 +9,6 @@ import { Popover, menuItem } from "./Popover";
 import { plural } from "./format";
 
 /**
- * `updateFolder`'s declared patch type doesn't list `color` yet, though the route and the
- * zod schema both accept it. Passing a typed object keeps this honest without widening
- * anything in `src/lib`.
- */
-function patchColor(id: string, color: AccentKey | null) {
-  const patch = { color } as Parameters<typeof updateFolder>[1];
-  return updateFolder(id, patch);
-}
-
-/**
  * The swatch row that makes the library personal. Eight families plus Auto, which hands
  * the colour back to the folder's id. Optimistic: the paint lands before the request does.
  */
@@ -36,7 +26,7 @@ export function ColorSwatches({ folder }: { folder: Folder }) {
       { revalidate: false },
     );
     try {
-      await patchColor(folder.id, color);
+      await updateFolder(folder.id, { color });
     } catch {
       await mutate("/api/folders");
       setPending(undefined);
@@ -87,17 +77,21 @@ export function FolderMenu({
   folder,
   onRename,
   onDeleted,
+  onOpenChange,
   triggerClassName = "",
   align = "right",
 }: {
   folder: Folder;
   onRename: () => void;
   onDeleted?: () => void;
+  /** The card uses this to drop its hover lift — a transform would trap this panel. */
+  onOpenChange?: (open: boolean) => void;
   triggerClassName?: string;
   align?: "left" | "right";
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const setOpen = (v: boolean) => { setOpenState(v); onOpenChange?.(v); };
   const close = () => { setOpen(false); setConfirming(false); };
 
   return (

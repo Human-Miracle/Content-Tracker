@@ -49,7 +49,7 @@ export function TrackerBoard() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-6">
       <PageHeader
-        title={<span className="text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[34px]">Tracker</span>}
+        title="Tracker"
         sub={
           notes ? (
             counts.all === 0

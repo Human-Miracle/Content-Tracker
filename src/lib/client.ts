@@ -2,6 +2,7 @@
 // Shared client data layer. UI agents: use these hooks, don't hand-roll fetches.
 import useSWR, { mutate as globalMutate } from "swr";
 import type { Folder, Note, NoteSummary } from "./api-types";
+import type { AccentKey } from "./accent";
 import type { StepKey } from "./platforms";
 
 async function api<T>(url: string, init?: RequestInit, redirectOn401 = true): Promise<T> {
@@ -30,7 +31,7 @@ export const refreshAll = () =>
   globalMutate((k) => typeof k === "string" && (k.startsWith("/api/notes") || k.startsWith("/api/folders") || k === "/api/tracker"));
 
 export const createFolder = async (name: string, emoji?: string) => { const f = await api<Folder>("/api/folders", { method: "POST", body: JSON.stringify({ name, emoji }) }); await refreshAll(); return f; };
-export const updateFolder = async (id: string, patch: { name?: string; emoji?: string | null }) => { const f = await api<Folder>(`/api/folders/${id}`, { method: "PATCH", body: JSON.stringify(patch) }); await refreshAll(); return f; };
+export const updateFolder = async (id: string, patch: { name?: string; emoji?: string | null; color?: AccentKey | null }) => { const f = await api<Folder>(`/api/folders/${id}`, { method: "PATCH", body: JSON.stringify(patch) }); await refreshAll(); return f; };
 export const deleteFolder = async (id: string) => { await api(`/api/folders/${id}`, { method: "DELETE" }); await refreshAll(); };
 
 export const createNote = async (body: { folderId?: string | null; type?: "script" | "post"; title?: string; platforms?: string[] }) => { const n = await api<Note>("/api/notes", { method: "POST", body: JSON.stringify(body) }); await refreshAll(); return n; };

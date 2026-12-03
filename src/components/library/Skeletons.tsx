@@ -35,7 +35,7 @@ export function NoteListSkeleton({ rows = 3 }: { rows?: number }) {
 export function FolderCardSkeleton() {
   return (
     <div className={`${cardBase} p-2.5`}>
-      <div className="h-[92px] animate-pulse rounded-[16px] bg-surface-2" />
+      <div className="h-[96px] animate-pulse rounded-[16px] bg-surface-2" />
       <div className="px-1.5 pt-3 pb-1">
         <Bone className="h-4 w-1/2" />
         <Bone className="mt-2 h-3 w-16" />

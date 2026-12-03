@@ -23,10 +23,10 @@ export function NoteCard({ note, folder, showFolder = true }: { note: NoteSummar
         <span className="pointer-events-none absolute inset-y-3.5 left-0 w-[3px] rounded-r-full bg-[var(--c)]" aria-hidden />
         <Link
           href={`/notes/${note.id}`}
-          className="absolute inset-0 z-0 rounded-[20px]"
+          className="absolute inset-0 rounded-[20px]"
           aria-label={title || `Untitled ${note.type}`}
         />
-        <div className="pointer-events-none relative z-10 px-4 py-3.5">
+        <div className="pointer-events-none relative px-4 py-3.5">
           <div className="flex items-baseline gap-3">
             <h3
               className={`min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em] ${title ? "text-text" : "text-text-3"}`}

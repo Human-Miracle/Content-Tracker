@@ -26,35 +26,42 @@ export function rollupTotals(folder: Folder) {
  */
 export function FolderCard({ folder }: { folder: Folder }) {
   const [renaming, setRenaming] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const accent = accentOf(folder);
   const { done, total, pct } = rollupTotals(folder);
   const empty = folder.noteCount === 0;
 
   return (
-    <div className={`${accentClass(accent)} group relative flex flex-col ${cardBase} ${renaming ? "" : "lift"} p-2.5`}>
+    <div
+      className={`${accentClass(accent)} group relative flex flex-col ${cardBase} p-2.5 ${
+        renaming || menuOpen ? "z-30" : "lift"
+      }`}
+    >
+      {/* The link sits first so everything after it paints on top without a z-index —
+          a z-index here would trap the ⋯ popover under the next card. */}
       {!renaming && (
         <Link
           href={`/folders/${folder.id}`}
-          className="absolute inset-0 z-0 rounded-[20px]"
+          className="absolute inset-0 rounded-[20px]"
           aria-label={`${folder.name}, ${plural(folder.noteCount, "note")}`}
         />
       )}
 
-      <TintPanel className="pointer-events-none relative z-10 flex h-[92px] items-end overflow-hidden p-3.5">
-        {/* Oversized mark bleeding off the corner — the colour does the talking. */}
-        <span className="pointer-events-none absolute -right-5 -bottom-7 opacity-[0.16]" aria-hidden>
-          <FolderGlyph size={108} />
+      {/* Kept clean on purpose: a cropped watermark glyph read as a stray block against
+          the dark tint, and the card says enough with one mark. */}
+      <TintPanel className="pointer-events-none relative h-[96px] overflow-hidden">
+        <span className="absolute bottom-3.5 left-3.5">
+          <FolderGlyph emoji={folder.emoji} size={40} />
         </span>
-        <FolderGlyph emoji={folder.emoji} size={40} className="relative" />
         {total > 0 && (
-          <span className="relative ml-auto rounded-full border border-[var(--c-edge)] bg-surface px-2 py-1 text-[11px] font-semibold tabular-nums text-[var(--c)]">
+          <span className="absolute top-3 right-3 rounded-full border border-[var(--c-edge)] bg-surface px-2 py-1 text-[11px] font-semibold tabular-nums text-[var(--c)]">
             {pct}%
           </span>
         )}
       </TintPanel>
 
-      {/* Clicks fall through to the link above; only the menu and the rename field take them. */}
-      <div className="pointer-events-none relative z-10 flex flex-1 flex-col px-1.5 pt-3 pb-1">
+      {/* Clicks fall through to the link; only the menu and the rename field take them. */}
+      <div className="pointer-events-none relative flex flex-1 flex-col px-1.5 pt-3 pb-1">
         <div className="flex items-start gap-1">
           {renaming ? (
             <div className="pointer-events-auto min-w-0 flex-1">
@@ -75,8 +82,8 @@ export function FolderCard({ folder }: { folder: Folder }) {
               {folder.name}
             </h3>
           )}
-          <div className="pointer-events-auto relative z-20 -mt-0.5 -mr-1">
-            <FolderMenu folder={folder} onRename={() => setRenaming(true)} />
+          <div className="pointer-events-auto relative -mt-0.5 -mr-1">
+            <FolderMenu folder={folder} onRename={() => setRenaming(true)} onOpenChange={setMenuOpen} />
           </div>
         </div>
 
