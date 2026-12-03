@@ -3,9 +3,10 @@ import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { neon } from "@neondatabase/serverless";
 import { Pool } from "pg";
 import * as schema from "./schema";
+import { getDatabaseUrl } from "./url";
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
+const url = getDatabaseUrl();
+if (!url) throw new Error("No database URL found (expected DATABASE_URL)");
 
 // Neon (production / Vercel) uses the HTTP driver; anything else (local Postgres) uses node-postgres.
 const isNeon = /neon\.tech|neon\.build/.test(url);
