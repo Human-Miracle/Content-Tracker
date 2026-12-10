@@ -17,7 +17,7 @@ const useCoarse = () => useSyncExternalStore(subscribeCoarse, () => window.match
  * below the text, so we keep clear of both: below the selection with room for the handle.
  * Buttons are 44px on touch; the bar wraps to two rows rather than overflow a 320px screen.
  */
-export function BubbleBar({ editor }: { editor: Editor }) {
+export function BubbleBar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
   const coarse = useCoarse();
   const s = useEditorState({
     editor,
@@ -75,6 +75,15 @@ export function BubbleBar({ editor }: { editor: Editor }) {
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M4 11.5C4 8 5.8 6 8.5 5.5l.4 1.2C7.3 7.3 6.6 8.4 6.5 9.7H9v5H4zm7 0C11 8 12.8 6 15.5 5.5l.4 1.2c-1.6.6-2.3 1.7-2.4 3H16v5h-5z" /></svg>
           </button>
         </div>
+        {/* Commenting on your own draft: the same gesture a reviewer uses, in the same place. */}
+        {onComment && (
+          <>
+            <span aria-hidden className="mx-1 hidden h-5 w-px bg-border-strong sm:block" />
+            <button type="button" aria-label="Comment on selection" className={btn(false)} onClick={onComment}>
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><path d="M17 10a6 6 0 0 1-6 6H7l-3.5 2.2V15A6 6 0 0 1 8 3.5h3A6 6 0 0 1 17 10z" /></svg>
+            </button>
+          </>
+        )}
       </div>
     </BubbleMenu>
   );

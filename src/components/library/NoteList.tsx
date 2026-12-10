@@ -9,9 +9,10 @@ import { DashedTile } from "@/components/ui/Card";
 import { DottedRule, StatusGlyph } from "@/components/ui/Status";
 import { ProgressRing } from "@/components/ui/Progress";
 import { useShell } from "@/components/shell/ShellContext";
+import { IconComment } from "@/components/shell/icons";
 import { IconClock, IconPencilSquare } from "./NoteCardIcons";
 import { NOTE_GRID } from "./noteGrid";
-import { folderLabel, relTime } from "./format";
+import { folderLabel, plural, relTime } from "./format";
 
 /** "3 Dec" — or "3 Dec 2024" once the year has turned. The card's top line. */
 function shortDate(iso: string, now = Date.now()): string {
@@ -110,6 +111,17 @@ export function NoteCard({ note, folder, showFolder = true }: { note: NoteSummar
             <time dateTime={note.updatedAt} className="min-w-0 flex-1 truncate text-[12px] tabular-nums text-text-3">
               {relTime(note.updatedAt)}
             </time>
+            {/* Feedback left through a share link is otherwise invisible until you open the note. */}
+            {note.comments > 0 && (
+              <span
+                className="flex shrink-0 items-center gap-1 rounded-full bg-signal-soft px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-signal"
+                title={plural(note.comments, "open comment")}
+              >
+                <IconComment className="h-3 w-3" />
+                {note.comments}
+                <span className="sr-only">{plural(note.comments, "open comment")}</span>
+              </span>
+            )}
             <NoteProgress note={note} />
           </div>
         </div>

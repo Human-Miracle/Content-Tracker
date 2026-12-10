@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { ACCENTS, ACCENT_LABELS, accentClass, autoAccent, type AccentKey } from "@/lib/accent";
 import type { Folder } from "@/lib/api-types";
-import { deleteFolder, updateFolder } from "@/lib/client";
-import { IconCheck, IconMore, IconPencil, IconTrash } from "@/components/shell/icons";
+import { deleteFolder, updateFolder, useShareFor } from "@/lib/client";
+import { IconCheck, IconMore, IconPencil, IconShare, IconTrash } from "@/components/shell/icons";
+import { ShareSheet } from "@/components/sharing/ShareSheet";
 import { Popover, menuItem } from "./Popover";
 import { plural } from "./format";
 
@@ -91,10 +92,13 @@ export function FolderMenu({
 }) {
   const [open, setOpenState] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const { share } = useShareFor("folder", folder.id);
   const setOpen = (v: boolean) => { setOpenState(v); onOpenChange?.(v); };
   const close = () => { setOpen(false); setConfirming(false); };
 
   return (
+    <>
     <Popover
       open={open}
       onClose={close}
@@ -131,7 +135,7 @@ export function FolderMenu({
               type="button"
               autoFocus
               onClick={async () => { close(); onDeleted?.(); await deleteFolder(folder.id); }}
-              className="h-10 flex-1 rounded-xl bg-danger text-[13px] font-semibold text-white transition-opacity duration-150 hover:opacity-90"
+              className="h-10 flex-1 rounded-xl bg-danger text-[13px] font-semibold text-on-danger transition-opacity duration-150 hover:opacity-90"
             >
               Delete
             </button>
@@ -141,6 +145,11 @@ export function FolderMenu({
         <>
           <ColorSwatches folder={folder} />
           <div className="mx-1.5 mb-1.5 h-px bg-border" />
+          <button type="button" className={menuItem} onClick={() => { close(); setSharing(true); }}>
+            <IconShare className="h-4 w-4 text-text-2" />
+            <span className="flex-1 text-left">Share…</span>
+            {share && <span className="text-[12px] text-signal">Shared</span>}
+          </button>
           <button type="button" className={menuItem} onClick={() => { close(); onRename(); }}>
             <IconPencil className="h-4 w-4 text-text-2" /> Rename
           </button>
@@ -150,5 +159,8 @@ export function FolderMenu({
         </>
       )}
     </Popover>
+    {/* Sibling of the popover: the menu closes before the sheet opens, so it can't nest. */}
+    <ShareSheet kind="folder" id={folder.id} title={folder.name} open={sharing} onClose={() => setSharing(false)} />
+    </>
   );
 }

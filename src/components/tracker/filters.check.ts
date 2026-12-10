@@ -5,7 +5,7 @@ import type { StepKey } from "@/lib/platforms";
 import { matchesFilter, countByFilter, groupByFolder } from "./filters";
 
 const mk = (id: string, done: StepKey[], keys: StepKey[], folderId: string | null = null): NoteSummary => ({
-  id, folderId, type: "script", title: id, preview: "", platforms: [], updatedAt: "", createdAt: "",
+  id, folderId, type: "script", title: id, preview: "", platforms: [], comments: 0, updatedAt: "", createdAt: "",
   steps: keys.map((key) => ({ key, done: done.includes(key), doneAt: null })),
 });
 const all: StepKey[] = ["written", "shot", "edited", "posted_instagram", "posted_tiktok"];

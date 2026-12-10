@@ -2,17 +2,21 @@
 import "./editor.css";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { CharacterCount } from "@tiptap/extension-character-count";
-import type { Note } from "@/lib/api-types";
-import { deleteNote, useNote } from "@/lib/client";
+import type { CommentAnchor, Note } from "@/lib/api-types";
+import { addOwnerComment, deleteNote, removeComment, resolveComment, useNote, useNoteComments } from "@/lib/client";
+import { readerName, setReaderName } from "@/lib/share-client";
+import { CommentSurface, openThreadCount, type CommentsApi } from "@/components/comments/CommentSurface";
+import { CommentHighlights } from "@/components/comments/highlights";
+import { makeAnchor } from "@/lib/anchor";
 import { TrackerPanel } from "@/components/tracker/TrackerPanel";
 import { EmptyState } from "@/components/library/EmptyState";
 import { Bone } from "@/components/library/Skeletons";
-import { IconNote } from "@/components/shell/icons";
+import { IconComment, IconNote } from "@/components/shell/icons";
 import { BubbleBar } from "./BubbleBar";
 import { NoteHeader } from "./NoteHeader";
 import { useAutosave } from "./useAutosave";
@@ -49,6 +53,10 @@ function NoteEditor({ note }: { note: Note }) {
   const router = useRouter();
   const [title, setTitle] = useState(note.title);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [railOpen, setRailOpen] = useState(false);
+  const [pendingAnchor, setPendingAnchor] = useState<CommentAnchor | null>(null);
+  const [myName, setMyName] = useState("");
+  const { data: comments } = useNoteComments(note.id);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const titleValue = useRef(note.title);
   const editorRef = useRef<Editor | null>(null);
@@ -77,6 +85,7 @@ function NoteEditor({ note }: { note: Note }) {
         placeholder: note.type === "script" ? "Open with the line that makes them stay…" : "What do you want to say?",
       }),
       CharacterCount,
+      CommentHighlights,
     ],
     content: parseContent(note.content),
     editorProps: {
@@ -115,6 +124,23 @@ function NoteEditor({ note }: { note: Note }) {
       if (titleValue.current !== note.title) { titleValue.current = note.title; setTitle(note.title); }
     }
   }, [editor, engine, note.updatedAt, note.content, note.title]);
+
+  // Stable identity: CommentSurface re-anchors every thread whenever this object changes.
+  const commentsApi = useMemo(
+    () => ({
+      comments: comments ?? [],
+      canComment: true,
+      canResolve: true,
+      create: async (input: Parameters<CommentsApi["create"]>[0]) => { await addOwnerComment(note.id, input); },
+      resolve: async (id: string, resolved: boolean) => { await resolveComment(note.id, id, resolved); },
+      remove: async (id: string) => { await removeComment(note.id, id); },
+    }),
+    [comments, note.id],
+  );
+
+  // One name per device, shared with the reader side: the owner is a reviewer of their own work.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMyName(readerName()), []);
 
   // Grow the title to fit (field-sizing isn't everywhere yet).
   useLayoutEffect(() => {
@@ -184,11 +210,46 @@ function NoteEditor({ note }: { note: Note }) {
           }}
         >
           {editor ? <EditorContent editor={editor} /> : <BodySkeleton />}
-          {editor && <BubbleBar editor={editor} />}
+          {editor && (
+            <BubbleBar
+              editor={editor}
+              onComment={() => {
+                const { from, to } = editor.state.selection;
+                if (from < to) setPendingAnchor(makeAnchor(editor.state.doc, from, to));
+              }}
+            />
+          )}
         </div>
       </div>
 
       {editor && <Stats editor={editor} type={note.type} />}
+
+      {/* Only once there is something to read: an empty page should stay an empty page. */}
+      {editor && (comments?.length ?? 0) > 0 && !railOpen && (
+        <button
+          type="button"
+          onClick={() => setRailOpen(true)}
+          aria-label={`Comments (${openThreadCount(comments)} open)`}
+          className="fixed bottom-[calc(var(--safe-b)+46px)] right-4 z-30 flex h-12 items-center gap-2 rounded-full border border-border bg-surface pl-3.5 pr-4 text-[13px] font-semibold text-text shadow-[var(--shadow-lg)] transition-colors duration-150 hover:bg-surface-2 sm:right-6"
+        >
+          <IconComment className="h-[18px] w-[18px] text-signal" />
+          {openThreadCount(comments)}
+        </button>
+      )}
+
+      {editor && (
+        <CommentSurface
+          editor={editor}
+          api={commentsApi}
+          name={myName}
+          onName={(n) => { setReaderName(n); setMyName(n); }}
+          open={railOpen}
+          onOpenChange={setRailOpen}
+          bubble={false}
+          pendingAnchor={pendingAnchor}
+          onPendingAnchor={setPendingAnchor}
+        />
+      )}
     </div>
   );
 }

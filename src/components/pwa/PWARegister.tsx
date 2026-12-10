@@ -8,6 +8,10 @@ export function PWARegister() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
+    // A share link is somebody else's visitor. They get no worker: nothing of the owner's
+    // writing is cached on their device, and they are never offered the app to install.
+    if (location.pathname.startsWith("/s/")) return;
+
     if (process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
       return;

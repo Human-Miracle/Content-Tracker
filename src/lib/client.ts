@@ -1,7 +1,7 @@
 "use client";
 // Shared client data layer. UI agents: use these hooks, don't hand-roll fetches.
 import useSWR, { mutate as globalMutate } from "swr";
-import type { Folder, Note, NoteSummary } from "./api-types";
+import type { Comment, CommentAnchor, Folder, Note, NoteSummary, Share, ShareKind } from "./api-types";
 import type { AccentKey } from "./accent";
 import type { StepKey } from "./platforms";
 
@@ -40,3 +40,45 @@ export const saveNote = (id: string, patch: Partial<Pick<Note, "folderId" | "typ
   api<Note>(`/api/notes/${id}`, { method: "PATCH", body: JSON.stringify(patch) }, false);
 export const deleteNote = async (id: string) => { await api(`/api/notes/${id}`, { method: "DELETE" }); await refreshAll(); };
 export const setStep = async (noteId: string, stepKey: StepKey, done: boolean) => { const n = await api<Note>(`/api/notes/${noteId}/steps`, { method: "PUT", body: JSON.stringify({ stepKey, done }) }); await refreshAll(); globalMutate(`/api/notes/${noteId}`, n, false); return n; };
+
+// ---- sharing (owner side) ----
+
+export const useShares = () => useSWR<Share[]>("/api/shares", fetcher);
+/** The live link for one note or folder, or undefined while loading / null when not shared. */
+export const useShareFor = (kind: ShareKind, id: string | null | undefined) => {
+  const { data, isLoading, mutate } = useShares();
+  const share = !id ? null : (data?.find((s) => (kind === "note" ? s.noteId : s.folderId) === id) ?? null);
+  return { share, isLoading, refresh: mutate };
+};
+
+export const startShare = async (kind: ShareKind, id: string) => {
+  const s = await api<Share>("/api/shares", { method: "POST", body: JSON.stringify({ kind, id }) });
+  await globalMutate("/api/shares");
+  return s;
+};
+export const setShareComments = async (token: string, allowComments: boolean) => {
+  const s = await api<Share>(`/api/shares/${token}`, { method: "PATCH", body: JSON.stringify({ allowComments }) });
+  await globalMutate("/api/shares");
+  return s;
+};
+export const stopShare = async (token: string) => {
+  await api(`/api/shares/${token}`, { method: "DELETE" });
+  await globalMutate("/api/shares");
+};
+
+/** The owner's thread list for a note: resolved threads included. */
+export const useNoteComments = (noteId: string) => useSWR<Comment[]>(`/api/notes/${noteId}/comments`, fetcher, { refreshInterval: 60_000 });
+
+export const addOwnerComment = async (noteId: string, input: { authorName: string; body: string; parentId?: string | null; anchor?: CommentAnchor }) => {
+  const c = await api<Comment>(`/api/notes/${noteId}/comments`, { method: "POST", body: JSON.stringify(input) });
+  await globalMutate(`/api/notes/${noteId}/comments`);
+  return c;
+};
+export const resolveComment = async (noteId: string, id: string, resolved: boolean) => {
+  await api<Comment>(`/api/comments/${id}`, { method: "PATCH", body: JSON.stringify({ resolved }) });
+  await globalMutate(`/api/notes/${noteId}/comments`);
+};
+export const removeComment = async (noteId: string, id: string) => {
+  await api(`/api/comments/${id}`, { method: "DELETE" });
+  await globalMutate(`/api/notes/${noteId}/comments`);
+};

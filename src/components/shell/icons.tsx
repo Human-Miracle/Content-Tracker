@@ -30,3 +30,9 @@ export const IconMoon = (p: P) => <S {...p}><path d="M19.5 14.2A7.8 7.8 0 0 1 9.
 export const IconMonitor = (p: P) => <S {...p}><rect x="3.5" y="5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16.5V20" /></S>;
 export const IconSliders = (p: P) => <S {...p}><path d="M5 7h8M17 7h2M5 17h2M11 17h8" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></S>;
 export const IconReturn = (p: P) => <S {...p}><path d="M19 6v6a2 2 0 0 1-2 2H6" /><path d="M10 9.5L5.5 14l4.5 4.5" /></S>;
+export const IconShare = (p: P) => <S {...p}><path d="M12 15.5V4M12 4L8.5 7.5M12 4l3.5 3.5" /><path d="M5.5 12v6.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V12" /></S>;
+export const IconLink = (p: P) => <S {...p}><path d="M10 14a4 4 0 0 0 5.66 0l2.5-2.5a4 4 0 1 0-5.66-5.66l-1.1 1.1" /><path d="M14 10a4 4 0 0 0-5.66 0l-2.5 2.5a4 4 0 1 0 5.66 5.66l1.1-1.1" /></S>;
+export const IconCopy = (p: P) => <S {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" /></S>;
+export const IconComment = (p: P) => <S {...p}><path d="M20 12.5a7 7 0 0 1-7 7H8l-4 2.5v-4.3A7 7 0 0 1 11 4.5h2a7 7 0 0 1 7 7z" /></S>;
+export const IconEye = (p: P) => <S {...p}><path d="M2.8 12S6 6.5 12 6.5 21.2 12 21.2 12 18 17.5 12 17.5 2.8 12 2.8 12z" /><circle cx="12" cy="12" r="2.8" /></S>;
+export const IconHighlight = (p: P) => <S {...p}><path d="M4 20h6" /><path d="M8.5 16.5l-2.5.6.6-2.5L15 6.2a1.8 1.8 0 0 1 2.5 2.5z" /></S>;

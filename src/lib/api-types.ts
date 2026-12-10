@@ -14,6 +14,8 @@ export type NoteSummary = {
   preview: string;          // first ~140 chars of plain text
   platforms: PlatformKey[];
   steps: StepState[];       // ONLY the steps that apply (see stepsFor), in order
+  /** Open (unresolved) comment threads left on this note. */
+  comments: number;
   updatedAt: string;
   createdAt: string;
 };
@@ -52,3 +54,85 @@ export const updateNoteSchema = z.object({
   position: z.number().int().optional(),
 });
 export const setStepSchema = z.object({ stepKey: z.string(), done: z.boolean() });
+
+// ---- Sharing ----
+export type ShareKind = "note" | "folder";
+
+/** The id doubles as the URL token, so a Share object is a secret: never put one in a public payload. */
+export type Share = {
+  id: string;
+  kind: ShareKind;
+  noteId: string | null;
+  folderId: string | null;
+  allowComments: boolean;
+  viewCount: number;
+  lastViewedAt: string | null;
+  createdAt: string;
+};
+
+export type CommentAnchor = {
+  quote: string;
+  prefix: string;
+  suffix: string;
+  from: number;
+  to: number;
+};
+
+export type Comment = {
+  id: string;
+  noteId: string;
+  parentId: string | null;
+  authorName: string;
+  /** Written from inside the app by the owner, rather than through a share link. */
+  byOwner: boolean;
+  body: string;
+  anchor: CommentAnchor;
+  resolvedAt: string | null;
+  createdAt: string;
+};
+
+/** A note as a visitor sees it: the writing, and how far it has got. Nothing else. */
+export type SharedNote = {
+  id: string;
+  type: NoteType;
+  title: string;
+  content: string;
+  platforms: PlatformKey[];
+  steps: StepState[];
+  updatedAt: string;
+};
+
+/** What `/s/[token]` renders. Carries no ids a visitor could use anywhere else in the app. */
+export type SharePayload = {
+  kind: ShareKind;
+  allowComments: boolean;
+  folder: { name: string; emoji: string | null; color: AccentKey | null } | null;
+  /** kind === "note" */
+  note: SharedNote | null;
+  /** kind === "folder": the notes in it, newest first. */
+  notes: NoteSummary[] | null;
+};
+
+export const createShareSchema = z.object({
+  kind: z.enum(["note", "folder"]),
+  id: z.string().min(1),
+  allowComments: z.boolean().default(true),
+});
+export const updateShareSchema = z.object({ allowComments: z.boolean() });
+
+export const MAX_COMMENT = 4000;
+export const commentAnchorSchema = z.object({
+  quote: z.string().max(600).default(""),
+  prefix: z.string().max(200).default(""),
+  suffix: z.string().max(200).default(""),
+  from: z.number().int().min(0).default(0),
+  to: z.number().int().min(0).default(0),
+});
+export const createCommentSchema = z.object({
+  authorName: z.string().trim().min(1).max(60),
+  body: z.string().trim().min(1).max(MAX_COMMENT),
+  /** A reply inherits its parent's passage, so it sends no anchor. */
+  parentId: z.string().nullish(),
+  anchor: commentAnchorSchema.optional(),
+});
+export const updateCommentSchema = z.object({ resolved: z.boolean() });

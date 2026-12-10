@@ -40,6 +40,8 @@
   --done-soft: #dee4ee;
   --warn: #81641b;
   --danger: #a34455;
+  /* bg-danger flips lightness between themes, so its label needs a token of its own. */
+  --on-danger: #ffffff;
 
 
   /* Folder families, named for the traditional colours: ink (type) / tint (fill) / edge (hairline). */
@@ -95,6 +97,7 @@
     --done-soft: #23272e;
     --warn: #dfc483;
     --danger: #e69eab;
+    --on-danger: #231811;
 
 
     --a-violet: #8d9fbc; --a-violet-tint: #23272e; --a-violet-edge: #434b59;  /* 藍 indigo */
@@ -140,6 +143,7 @@
   --done-soft: #23272e;
   --warn: #dfc483;
   --danger: #e69eab;
+  --on-danger: #231811;
 
 
   --a-violet: #8d9fbc; --a-violet-tint: #23272e; --a-violet-edge: #434b59;  /* 藍 indigo */
@@ -177,6 +181,7 @@
   --color-done-soft: var(--done-soft);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
 
   --radius-card: var(--radius-lg);
   --ease-out-soft: var(--ease);

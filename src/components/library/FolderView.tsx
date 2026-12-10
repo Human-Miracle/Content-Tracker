@@ -7,6 +7,7 @@ import { updateFolder, useFolders, useNotes } from "@/lib/client";
 import { FolderRollup } from "@/components/tracker/FolderRollup";
 import { useShell } from "@/components/shell/ShellContext";
 import { IconCompose, IconNote } from "@/components/shell/icons";
+import { ShareButton } from "@/components/sharing/ShareButton";
 import { EmptyState } from "./EmptyState";
 import { FolderGlyph, TrayGlyph } from "./FolderGlyph";
 import { FolderMenu } from "./FolderMenu";
@@ -117,12 +118,23 @@ export function FolderView() {
           }
           actions={
             folder && (
+              <>
+              {/* Share earns a tap of its own next to the ⋯ — but only once there is room:
+                  at 320px the second button eats the folder's name, so it folds into the menu. */}
+              <ShareButton
+                kind="folder"
+                id={folder.id}
+                title={folder.name}
+                className="hover:bg-surface/70 max-[359px]:hidden"
+                dotRing="ring-[var(--c-tint)]"
+              />
               <FolderMenu
                 folder={folder}
                 onRename={() => setRenaming(true)}
                 onDeleted={() => router.push("/")}
                 triggerClassName="h-11 w-11 hover:bg-surface/70"
               />
+              </>
             )
           }
         />

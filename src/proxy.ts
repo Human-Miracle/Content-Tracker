@@ -16,6 +16,9 @@ const PUBLIC = [
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (PUBLIC.includes(pathname) || pathname.startsWith("/icons/")) return NextResponse.next();
+  // Share links and the API behind them. Both resolve the token themselves and hand back a
+  // 404 for anything it does not cover, so the passcode is not what keeps them honest.
+  if (pathname.startsWith("/s/") || pathname.startsWith("/api/s/")) return NextResponse.next();
 
   if (await verifySessionToken(req.cookies.get(COOKIE)?.value)) return NextResponse.next();
 

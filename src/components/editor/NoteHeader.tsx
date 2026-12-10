@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { mutate } from "swr";
 import type { Note } from "@/lib/api-types";
 import { accentClass, accentOf } from "@/lib/accent";
-import { refreshAll, saveNote, useFolders } from "@/lib/client";
+import { refreshAll, saveNote, useFolders, useShareFor } from "@/lib/client";
 import { PLATFORMS, type NoteType, type PlatformKey } from "@/lib/platforms";
 import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { InlineInput } from "@/components/library/InlineInput";
 import { createFolderFromInput } from "@/components/shell/actions";
-import { IconCheck, IconChevronDown, IconChevronLeft, IconInbox, IconMore, IconPlus, IconTrash } from "@/components/shell/icons";
+import { IconCheck, IconChevronDown, IconChevronLeft, IconInbox, IconMore, IconPlus, IconShare, IconTrash } from "@/components/shell/icons";
+import { ShareButton } from "@/components/sharing/ShareButton";
+import { ShareSheet } from "@/components/sharing/ShareSheet";
 import type { SaveStatus } from "./useAutosave";
 
 type Patch = Partial<Pick<Note, "folderId" | "type" | "platforms">>;
@@ -122,6 +124,8 @@ export function NoteHeader({
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [addingFolder, setAddingFolder] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const { share } = useShareFor("note", note.id);
   const backHref = note.folderId ? `/folders/${note.folderId}` : "/";
   const backLabel = folder ? folder.name : note.folderId ? "Folder" : "Library";
   const colour = accentClass(accentOf(folder));
@@ -203,6 +207,10 @@ export function NoteHeader({
 
         <SaveStatusMark status={status} />
 
+        {/* Handing the note out is a header-level act from sm up; on a phone the bar is
+            already full, so it lives in the ⋯ menu instead. */}
+        <ShareButton kind="note" id={note.id} title={note.title} className="max-sm:hidden" />
+
         {/* Type + platforms: a chip from sm up; on a phone it lives in the ⋯ menu. */}
         <Panel
           open={detailsOpen}
@@ -276,11 +284,16 @@ export function NoteHeader({
               <p className="mt-1 text-[12px] text-text-2">Its tracker history goes with it. This can&apos;t be undone.</p>
               <div className="mt-3 flex gap-2">
                 <button type="button" onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-xl border border-border text-[14px] transition-colors duration-150 hover:bg-surface-2 sm:h-10">Cancel</button>
-                <button type="button" autoFocus onClick={() => { setMoreOpen(false); onDelete(); }} className="h-11 flex-1 rounded-xl bg-danger text-[14px] font-medium text-on-accent transition-opacity duration-150 hover:opacity-90 sm:h-10">Delete</button>
+                <button type="button" autoFocus onClick={() => { setMoreOpen(false); onDelete(); }} className="h-11 flex-1 rounded-xl bg-danger text-[14px] font-medium text-on-danger transition-opacity duration-150 hover:opacity-90 sm:h-10">Delete</button>
               </div>
             </div>
           ) : (
             <>
+              <button type="button" className={row} onClick={() => { setMoreOpen(false); setShareOpen(true); }}>
+                <span className="text-text-2"><IconShare className="h-4 w-4" /></span>
+                <span className="flex-1">Share…</span>
+                {share && <span className="text-[12px] text-signal">Shared</span>}
+              </button>
               <button type="button" className={`${row} sm:hidden`} onClick={() => { setMoreOpen(false); setDetailsOpen(true); }}>
                 <span className="text-text-2"><IconSliders className="h-4 w-4" /></span>
                 <span className="flex-1">Type &amp; platforms</span>
@@ -293,6 +306,9 @@ export function NoteHeader({
           )}
         </Panel>
       </div>
+
+      {/* Outside the Panel: the menu closes to open it, so the sheet can't live inside. */}
+      <ShareSheet kind="note" id={note.id} title={note.title} open={shareOpen} onClose={() => setShareOpen(false)} />
     </header>
   );
 }
