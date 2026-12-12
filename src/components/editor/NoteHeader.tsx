@@ -146,9 +146,9 @@ export function NoteHeader({
         <Link
           href={backHref}
           aria-label={`Back to ${backLabel}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--c)] transition-colors duration-150 hover:bg-surface-2"
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--c-edge)] bg-[var(--c-tint)] text-[var(--c)] transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:border-[var(--c)]"
         >
-          <IconChevronLeft className="h-5 w-5" />
+          <IconChevronLeft className="h-[18px] w-[18px]" />
         </Link>
 
         {/* The folder chip is both breadcrumb and mover; it carries the folder's colour. */}
