@@ -205,6 +205,12 @@ html, body {
   background: var(--bg);
   color: var(--text);
   -webkit-tap-highlight-color: transparent;
+  /* Must sit on the root element, not just body: Safari takes the viewport's overscroll
+     behaviour from <html> and does not propagate it up from <body> the way it does overflow.
+     Without this the document rubber-bands natively on iOS, the UA commits to its own bounce,
+     and every touchmove after that arrives non-cancelable — which leaves pull-to-refresh
+     unable to take the gesture. */
+  overscroll-behavior-y: none;
 }
 
 body {

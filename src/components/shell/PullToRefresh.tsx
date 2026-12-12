@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { judge, SLOP } from "./ptr-gesture";
 
 /**
  * Pull down at the top of a list to refetch it.
@@ -12,16 +13,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 
 /** Finger travel is damped, so the pull feels like it is pulling against something. */
-const RESIST = 0.6;
-/** Damped pixels needed to arm. ~113px of actual travel: deliberate, never accidental. */
-const TRIGGER = 68;
+const RESIST = 0.75;
+/** Damped pixels needed to arm. ~83px of actual travel: deliberate, but not a whole screen. */
+const TRIGGER = 58;
 /** Past the trigger the pull eases towards this and stops, so it can't be dragged to the floor. */
 const MAX = 108;
 /** Long enough that a fast refresh still reads as one, rather than a flicker. */
 const MIN_SPIN = 500;
-/** Below this the gesture is still ambiguous — it could be a tap or a sideways swipe. */
-const SLOP = 8;
-
 const R = 9;
 const CIRC = 2 * Math.PI * R;
 
@@ -76,7 +74,7 @@ export function PullToRefresh({
     if (!box) return;
     box.style.transition = animate ? "transform 260ms var(--ease), opacity 200ms var(--ease)" : "none";
     box.style.transform = `translate3d(-50%, ${pull}px, 0)`;
-    box.style.opacity = String(Math.min(1, pull / 26));
+    box.style.opacity = String(Math.min(1, pull / 18));
 
     const el = content?.() ?? null;
     if (el) {
@@ -134,9 +132,11 @@ export function PullToRefresh({
       const dx = e.touches[0].clientX - startX;
 
       if (!decided) {
-        // Let a sideways swipe or an upward scroll go to the page untouched.
-        if (Math.abs(dx) > Math.abs(dy) || dy < -2) { reset(); return; }
-        if (dy < SLOP) return;
+        const verdict = judge(dx, dy);
+        // Sideways, diagonal or upward: let it go to the page untouched.
+        if (verdict === "drop") { reset(); return; }
+        // Still inside the slop, where direction means nothing yet. Keep watching.
+        if (verdict === "wait") return;
         decided = true;
         setPhaseBoth("pulling");
       }
