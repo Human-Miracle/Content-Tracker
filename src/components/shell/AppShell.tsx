@@ -2,9 +2,11 @@
 import "./shell.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { refreshEverything } from "@/lib/client";
 import { watchSystemTheme } from "@/lib/theme";
 import { useNewNote } from "./actions";
+import { PullToRefresh } from "./PullToRefresh";
 import { QuickSearch } from "./QuickSearch";
 import { SettingsSheet } from "./SettingsSheet";
 import { ShellContext, type ShellApi } from "./ShellContext";
@@ -22,6 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const createNote = useNewNote();
+  const mainRef = useRef<HTMLElement>(null);
   const inEditor = pathname.startsWith("/notes/");
   const currentFolder = pathname.startsWith("/folders/") ? pathname.split("/")[2] : null;
 
@@ -51,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Sidebar />
         </aside>
         {/* 96px = pill (64) + its 12px lift + 20px of air, so the last row never hides behind it. */}
-        <main className={`min-w-0 flex-1 ${inEditor ? "" : "pb-[calc(96px+var(--safe-b))] md:pb-0"}`}>
+        <main ref={mainRef} className={`min-w-0 flex-1 ${inEditor ? "" : "pb-[calc(96px+var(--safe-b))] md:pb-0"}`}>
           {children}
           {/* Desktop carries this in the sidebar footer; on a phone it rides under the content. */}
           <PoweredBy className="px-4 pb-8 pt-10 md:hidden" />
@@ -65,6 +68,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onNew={() => newNote(currentFolder)}
         />
       )}
+      {/* Not in the editor: a thumb dragging down there is selecting text, not asking for news.
+          Nothing in the editor is stale anyway — it saves as you type. */}
+      {!inEditor && <PullToRefresh onRefresh={refreshEverything} content={() => mainRef.current} />}
       {!inEditor && <InstallPrompt />}
       {searchOpen && <QuickSearch onClose={() => setSearchOpen(false)} />}
       {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}

@@ -11,3 +11,13 @@
 .qs-mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; }
 .scrim { background: color-mix(in srgb, var(--text) 30%, transparent); }
 :root[data-theme="dark"] .scrim { background: color-mix(in srgb, var(--bg) 75%, transparent); }
+
+/* Pull to refresh. The arc winds as you pull, nudges when it arms, then spins. */
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+.ptr-spin { animation: ptr-spin 720ms linear infinite; transform-origin: 50% 50%; }
+@keyframes ptr-arm { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.ptr-armed { animation: ptr-arm 260ms var(--ease); border-color: var(--signal); }
+@media (prefers-reduced-motion: reduce) {
+  .ptr-spin { animation-duration: 2s; }
+  .ptr-armed { animation: none; }
+}

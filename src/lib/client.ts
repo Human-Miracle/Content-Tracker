@@ -26,6 +26,12 @@ export const useNotes = (p: { folderId?: string; unfiled?: boolean; q?: string }
 export const useNote = (id: string) => useSWR<Note>(`/api/notes/${id}`, fetcher);
 export const useTracker = () => useSWR<NoteSummary[]>("/api/tracker", fetcher);
 
+/**
+ * Everything the shell shows, refetched. Broader than refreshAll on purpose: this is what
+ * pull-to-refresh runs, and "refresh" should mean the whole screen, comments and all.
+ */
+export const refreshEverything = async () => { await globalMutate((k) => typeof k === "string" && k.startsWith("/api/")); };
+
 /** Revalidate every list after a write. */
 export const refreshAll = () =>
   globalMutate((k) => typeof k === "string" && (k.startsWith("/api/notes") || k.startsWith("/api/folders") || k === "/api/tracker"));
